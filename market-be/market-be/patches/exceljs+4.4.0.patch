@@ -1,0 +1,13 @@
+diff --git a/node_modules/exceljs/index.d.ts b/node_modules/exceljs/index.d.ts
+index 5979806..6714691 100644
+--- a/node_modules/exceljs/index.d.ts
++++ b/node_modules/exceljs/index.d.ts
+@@ -1487,7 +1487,7 @@ export interface Xlsx {
+ 	 * load from an array buffer
+ 	 * @param buffer
+ 	 */
+-	load(buffer: Buffer, options?: Partial<XlsxReadOptions>): Promise<Workbook>;
++	load(buffer: any, options?: Partial<XlsxReadOptions>): Promise<Workbook>;
+ 
+ 	/**
+ 	 * write to a buffer
