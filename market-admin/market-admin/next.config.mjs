@@ -1,34 +1,18 @@
+const apiUrl = new URL(process.env.NEXT_PUBLIC_API_URL || "http://localhost:5005");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     unoptimized: true,
     remotePatterns: [
       {
-        protocol: "http",
-        hostname: "10.15.77.137",
-        port: "5005",
-        pathname: "/uploads/**",
-      },
-      {
-        protocol: "http",
-        hostname: "10.124.55.137",
-        port: "5005",
-        pathname: "/uploads/**",
-      },
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "5005",
+        protocol: apiUrl.protocol.replace(":", ""),
+        hostname: apiUrl.hostname,
+        port: apiUrl.port,
         pathname: "/uploads/**",
       },
     ],
   },
-}
+};
 
-export default nextConfig
+export default nextConfig;

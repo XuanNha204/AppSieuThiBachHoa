@@ -155,7 +155,7 @@ export function AdminSidebar({ ...props }: React.ComponentProps<typeof Sidebar>)
                   <ShoppingBag className="size-5" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-bold text-base">Chợ Nhà Mình</span>
+                  <span className="font-bold text-base">XuanNha Xanh</span>
                   <span className="text-xs text-muted-foreground">Bảng Quản Trị</span>
                 </div>
               </Link>

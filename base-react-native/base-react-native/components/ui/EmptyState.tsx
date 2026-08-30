@@ -1,73 +1,40 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Typography } from "@/utils";
+import { Icon } from "@/elements";
 
 // ── Icon SVGs (inline, no emoji) ────────────────────────────────────────────
 
-function CartIcon() {
+function EmptyIcon({ type, name }: { type: any; name: string }) {
   return (
     <View style={iconStyles.container}>
       <View style={iconStyles.circle}>
-        <Text style={iconStyles.cartText}>🛒</Text>
+        <Icon type={type} name={name} size={32} color={Colors.Primary} />
       </View>
     </View>
   );
 }
 
-function OrderIcon() {
-  return (
-    <View style={iconStyles.container}>
-      <View style={iconStyles.circle}>
-        <Text style={iconStyles.cartText}>📦</Text>
-      </View>
-    </View>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <View style={iconStyles.container}>
-      <View style={iconStyles.circle}>
-        <Text style={iconStyles.cartText}>🔍</Text>
-      </View>
-    </View>
-  );
-}
-
-function HeartIcon() {
-  return (
-    <View style={iconStyles.container}>
-      <View style={iconStyles.circle}>
-        <Text style={iconStyles.cartText}>❤️</Text>
-      </View>
-    </View>
-  );
-}
-
-function AIIcon() {
-  return (
-    <View style={iconStyles.container}>
-      <View style={iconStyles.circle}>
-        <Text style={iconStyles.cartText}>🤖</Text>
-      </View>
-    </View>
-  );
-}
-
-function CategoryIcon() {
-  return (
-    <View style={iconStyles.container}>
-      <View style={iconStyles.circle}>
-        <Text style={iconStyles.cartText}>🏷️</Text>
-      </View>
-    </View>
-  );
-}
+const CartIcon = () => <EmptyIcon type="feather" name="shopping-cart" />;
+const OrderIcon = () => <EmptyIcon type="feather" name="package" />;
+const SearchIcon = () => <EmptyIcon type="feather" name="search" />;
+const HeartIcon = () => <EmptyIcon type="feather" name="heart" />;
+const AIIcon = () => <EmptyIcon type="feather" name="message-circle" />;
+const CategoryIcon = () => <EmptyIcon type="feather" name="grid" />;
 
 const iconStyles = StyleSheet.create({
   container: { alignItems: "center", justifyContent: "center" },
-  circle: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#FFF0ED", alignItems: "center", justifyContent: "center" },
-  cartText: { fontSize: 32 },
+  circle: {
+    width: 82,
+    height: 82,
+    borderRadius: 28,
+    backgroundColor: Colors.PrimarySoft,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    alignItems: "center",
+    justifyContent: "center",
+    transform: [{ rotate: "-4deg" }],
+  },
 });
 
 // ── Pre-built empty states ──────────────────────────────────────────────────
@@ -89,14 +56,20 @@ export function EmptyState({ icon, title, description, action, style }: EmptySta
       <View style={styles.iconWrapper}>
         {icon ?? (
           <View style={iconStyles.circle}>
-            <Text style={iconStyles.cartText}>📦</Text>
+            <Icon type="feather" name="package" size={32} color={Colors.Primary} />
           </View>
         )}
       </View>
       <Text style={styles.title}>{title}</Text>
       {description && <Text style={styles.description}>{description}</Text>}
       {action && (
-        <TouchableOpacity style={styles.button} onPress={action.onPress} activeOpacity={0.75}>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={action.label}
+          style={[styles.button, Shadows.soft]}
+          onPress={action.onPress}
+          activeOpacity={0.75}
+        >
           <Text style={styles.buttonText}>{action.label}</Text>
         </TouchableOpacity>
       )}
@@ -148,7 +121,7 @@ export function EmptyFavorites({ onExplore }: { onExplore?: () => void }) {
     <EmptyState
       icon={<HeartIcon />}
       title="Chưa có sản phẩm yêu thích"
-      description="Lưu sản phẩm bạn thích bằng cách nhấn\nbiểu tượng tim ❤️ trên sản phẩm."
+      description="Lưu sản phẩm bạn thích bằng cách nhấn biểu tượng tim trên sản phẩm."
       action={onExplore ? { label: "Khám phá sản phẩm", onPress: onExplore } : undefined}
     />
   );
@@ -194,27 +167,30 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: "700",
-    color: "#1a1a1a",
+    fontFamily: Typography.heading,
+    color: Colors.Text,
     textAlign: "center",
     marginBottom: 8,
   },
   description: {
     fontSize: 14,
-    color: "#888",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     textAlign: "center",
     lineHeight: 20,
     marginBottom: 20,
   },
   button: {
-    backgroundColor: Colors.Primary,
+    minHeight: 48,
+    justifyContent: "center",
+    backgroundColor: Colors.Secondary,
     paddingHorizontal: 24,
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: Radius.md,
   },
   buttonText: {
     color: "#fff",
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
     fontSize: 15,
   },
 });

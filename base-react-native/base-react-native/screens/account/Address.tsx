@@ -1,4 +1,4 @@
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import {
   addAddress,
   ensureOneAddressFromString,
@@ -65,7 +65,7 @@ export function Address() {
       Accept: "application/json",
       "Accept-Language": "vi",
       // @ts-ignore
-      "User-Agent": "ChoNhaMinhApp/1.0 (support: contact@chonhaminh.local)",
+      "User-Agent": "XuanNhaXanhApp/1.0 (support: contact@xuannhaxanh.local)",
     };
   }, []);
 
@@ -273,10 +273,11 @@ export function Address() {
           <View style={{ flex: 1, paddingHorizontal: Sizes.md, paddingTop: Sizes.md }}>
             <View
               style={{
-                backgroundColor: "#fff",
-                borderRadius: Sizes.sm,
+                backgroundColor: Colors.Surface,
+                borderRadius: Radius.lg,
                 borderWidth: 1,
-                borderColor: "#eee",
+                borderColor: Colors.Border,
+                ...Shadows.soft,
                 overflow: "hidden",
               }}
             >
@@ -292,15 +293,15 @@ export function Address() {
                   borderBottomColor: "#f2f2f2",
                 }}
               >
-                <Text style={{ fontSize: Sizes.wpx(15), fontWeight: "600" }}>
+                <Text style={{ fontSize: Sizes.wpx(15), fontFamily: Typography.semibold, color: Colors.Text }}>
                   Thêm địa chỉ mới
                 </Text>
-                <Text style={{ color: "#999", fontSize: Sizes.wpx(18) }}>›</Text>
+                <Text style={{ color: Colors.Primary, fontSize: Sizes.wpx(22) }}>›</Text>
               </TouchableOpacity>
 
               {list.length === 0 ? (
                 <View style={{ padding: Sizes.sm }}>
-                  <Text style={{ color: "#777" }}>
+                  <Text style={{ color: Colors.TextMuted, fontFamily: Typography.body }}>
                     Chưa có địa chỉ nào. Bấm “Thêm địa chỉ mới” để tạo.
                   </Text>
                 </View>
@@ -320,7 +321,7 @@ export function Address() {
                           paddingHorizontal: Sizes.sm,
                           borderBottomWidth: 1,
                           borderBottomColor: "#f2f2f2",
-                          backgroundColor: isSelected ? "#F7FFFB" : "#fff",
+                          backgroundColor: isSelected ? Colors.PrimarySoft : Colors.Surface,
                         }}
                       >
                         <View
@@ -332,12 +333,12 @@ export function Address() {
                           }}
                         >
                           <View style={{ flex: 1 }}>
-                            <Text style={{ fontSize: Sizes.wpx(15), fontWeight: "700" }}>
+                            <Text style={{ fontSize: Sizes.wpx(15), fontFamily: Typography.bold, color: Colors.Text }}>
                               {item.address?.split(",")[0] || "Địa chỉ"}
                             </Text>
 
                             <Text
-                              style={{ marginTop: 4, color: "#666", fontSize: Sizes.wpx(13) }}
+                              style={{ marginTop: 4, color: Colors.TextMuted, fontSize: Sizes.wpx(13), fontFamily: Typography.body }}
                               numberOfLines={2}
                             >
                               {item.address}
@@ -345,7 +346,7 @@ export function Address() {
 
                             {item.note ? (
                               <Text
-                                style={{ marginTop: 4, color: "#888", fontSize: Sizes.wpx(12) }}
+                                style={{ marginTop: 4, color: Colors.TextMuted, fontSize: Sizes.wpx(12), fontFamily: Typography.body }}
                                 numberOfLines={1}
                               >
                                 Ghi chú: {item.note}
@@ -356,14 +357,14 @@ export function Address() {
                               onPress={() => handleDelete(item)}
                               style={{ marginTop: 8, alignSelf: "flex-start" }}
                             >
-                              <Text style={{ color: "#E53935", fontSize: Sizes.wpx(12) }}>Xóa</Text>
+                              <Text style={{ color: Colors.Error, fontSize: Sizes.wpx(12), fontFamily: Typography.semibold }}>Xóa</Text>
                             </TouchableOpacity>
                           </View>
 
                           {}
                           <View style={{ alignItems: "flex-end", gap: 10 }}>
                             <TouchableOpacity onPress={() => openEdit(item)} style={{ paddingLeft: 6 }}>
-                              <Text style={{ color: "#2F80ED", fontWeight: "600" }}>Sửa</Text>
+                              <Text style={{ color: Colors.Primary, fontFamily: Typography.semibold }}>Sửa</Text>
                             </TouchableOpacity>
 
                             <TouchableOpacity
@@ -372,14 +373,14 @@ export function Address() {
                                 paddingHorizontal: 10,
                                 paddingVertical: 5,
                                 borderRadius: 999,
-                                backgroundColor: isSelected ? Colors.Primary : "#fff",
+                                backgroundColor: isSelected ? Colors.Primary : Colors.Surface,
                                 borderWidth: 1,
                                 borderColor: isSelected ? Colors.Primary : "#ddd",
                               }}
                             >
                               <Text
                                 style={{
-                                  color: isSelected ? "#fff" : "#333",
+                                  color: isSelected ? Colors.OnPrimary : Colors.Text,
                                   fontSize: 12,
                                   fontWeight: "700",
                                 }}
@@ -405,7 +406,7 @@ export function Address() {
         animationType="slide"
         onRequestClose={() => setModalVisible(false)}
       >
-        <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: Colors.Background }}>
           <View
             style={{
               paddingHorizontal: Sizes.md,
@@ -418,7 +419,7 @@ export function Address() {
             }}
           >
             <TouchableOpacity onPress={() => setModalVisible(false)} style={{ width: 60 }}>
-              <Text style={{ color: "#2F80ED", fontSize: 14 }}>Đóng</Text>
+              <Text style={{ color: Colors.Primary, fontSize: 14, fontFamily: Typography.semibold }}>Đóng</Text>
             </TouchableOpacity>
 
             <Text style={{ fontSize: 16, fontWeight: "700" }}>
@@ -440,10 +441,10 @@ export function Address() {
             {(loadingSuggest || suggestions.length > 0) && (
               <View
                 style={{
-                  backgroundColor: "#fff",
+                  backgroundColor: Colors.Surface,
                   borderWidth: 1,
                   borderColor: "#eee",
-                  borderRadius: Sizes.xs,
+                  borderRadius: Radius.md,
                   marginTop: -Sizes.sm,
                   marginBottom: Sizes.md,
                   overflow: "hidden",
@@ -452,7 +453,7 @@ export function Address() {
                 {loadingSuggest ? (
                   <View style={{ padding: Sizes.sm, flexDirection: "row", alignItems: "center", gap: 10 }}>
                     <ActivityIndicator />
-                    <Text style={{ color: "#666" }}>Đang gợi ý địa chỉ...</Text>
+                    <Text style={{ color: Colors.TextMuted }}>Đang gợi ý địa chỉ...</Text>
                   </View>
                 ) : (
                   <FlatList
@@ -469,7 +470,7 @@ export function Address() {
                           borderBottomColor: "#f2f2f2",
                         }}
                       >
-                        <Text style={{ fontSize: Sizes.wpx(14), color: "#111" }}>
+                        <Text style={{ fontSize: Sizes.wpx(14), color: Colors.Text, fontFamily: Typography.body }}>
                           {item.display_name}
                         </Text>
                       </TouchableOpacity>
@@ -493,8 +494,8 @@ export function Address() {
               style={{
                 marginTop: Sizes.sm,
                 marginBottom: Sizes.lg,
-                backgroundColor: "#fff",
-                borderRadius: Sizes.xs,
+                backgroundColor: Colors.Surface,
+                borderRadius: Radius.md,
                 paddingVertical: Sizes.sm,
                 alignItems: "center",
                 borderWidth: 1,
@@ -515,7 +516,7 @@ export function Address() {
             </TouchableOpacity>
 
             {(lat !== null && lon !== null) && (
-              <Text style={{ color: "#666", marginBottom: Sizes.md }}>
+              <Text style={{ color: Colors.TextMuted, marginBottom: Sizes.md }}>
                 Tọa độ đã chọn: {lat.toFixed(6)}, {lon.toFixed(6)}
               </Text>
             )}
@@ -525,14 +526,15 @@ export function Address() {
               style={{
                 backgroundColor: Colors.Primary,
                 paddingVertical: Sizes.sm,
-                borderRadius: Sizes.xs,
+                minHeight: 52,
+                borderRadius: Radius.md,
                 alignItems: "center",
               }}
             >
               <Text
                 style={{
-                  color: Colors.Background,
-                  fontWeight: "700",
+                  color: Colors.OnPrimary,
+                  fontFamily: Typography.bold,
                   fontSize: Sizes.wpx(16),
                 }}
               >
@@ -561,10 +563,10 @@ function LabeledInput(props: any) {
         style={{
           borderWidth: 1,
           borderColor: "#ddd",
-          borderRadius: Sizes.xs,
+          borderRadius: Radius.md,
           paddingHorizontal: Sizes.sm,
           paddingVertical: Sizes.xs,
-          backgroundColor: "#fff",
+          backgroundColor: Colors.Surface,
           textAlignVertical: inputProps.multiline ? "top" : "center",
           minHeight: inputProps.multiline ? 60 : undefined,
         }}

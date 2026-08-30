@@ -47,7 +47,7 @@ export function usePromotion() {
   const query = useQuery<TPromotion[]>({
     queryKey: ["APP", "PROMOTION"],
     queryFn: async () => {
-      // 👉 GỌI API THEO TÀI KHOẢN: /users/promotions
+      // Call the account-scoped promotions endpoint.
       const res = await api.get("/users/promotions");
 
       // Log để debug (muốn thì giữ, không thì xoá)

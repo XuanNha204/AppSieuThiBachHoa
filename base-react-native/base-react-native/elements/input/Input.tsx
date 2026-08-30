@@ -1,9 +1,10 @@
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Sizes, Typography } from "@/utils";
 import { useController, UseControllerProps } from "react-hook-form";
+import { useState } from "react";
 import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
 import { InputError, InputLabel } from "./items";
 
-const placeholderTextColor = "#717182";
+const placeholderTextColor = Colors.Placeholder_input;
 
 type Props = {
   label?: string;
@@ -14,6 +15,7 @@ type Props = {
   wrapperStyle?: object;
 } & UseControllerProps;
 export function Input(props: Props) {
+  const [focused, setFocused] = useState(false);
   const {
     label,
     placeholder,
@@ -36,17 +38,7 @@ export function Input(props: Props) {
           required={!!useControllerProps.rules?.required}
         />
       ) : null}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          backgroundColor: Colors.Background,
-          borderRadius: Sizes.sm,
-          paddingHorizontal: 8,
-          borderWidth: 1,
-          borderColor: Colors.Border,
-        }}
-      >
+      <View style={[styles.field, focused && styles.fieldFocused, !!error && styles.fieldError]}>
         {renderIconLeft?.()}
         <TextInput
           style={styles.input}
@@ -54,6 +46,14 @@ export function Input(props: Props) {
           placeholder={placeholder}
           placeholderTextColor={placeholderTextColor}
           {...textInputProps}
+          onFocus={(event) => {
+            setFocused(true);
+            textInputProps?.onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            textInputProps?.onBlur?.(event);
+          }}
           onChangeText={(text) => onChange(text)}
         />
         {renderIconRight?.()}
@@ -64,9 +64,28 @@ export function Input(props: Props) {
 }
 
 const styles = StyleSheet.create({
+  field: {
+    minHeight: 52,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.md,
+    paddingHorizontal: Sizes.sm,
+    borderWidth: 1.5,
+    borderColor: Colors.Border,
+  },
+  fieldFocused: {
+    borderColor: Colors.Primary,
+    backgroundColor: "#FFFFFF",
+  },
+  fieldError: {
+    borderColor: Colors.Error,
+  },
   input: {
     flex: 1,
-    fontSize: 14,
+    color: Colors.Text,
+    fontFamily: Typography.body,
+    fontSize: 16,
     paddingHorizontal: 8,
   },
 });

@@ -37,7 +37,7 @@ export function LoginForm() {
             </div>
           </div>
           <div>
-            <CardTitle className="text-2xl font-bold">Chợ Nhà Mình</CardTitle>
+            <CardTitle className="text-2xl font-bold">XuanNha Xanh</CardTitle>
             <CardDescription className="text-base mt-1">Đăng nhập Bảng Quản Trị</CardDescription>
           </div>
         </CardHeader>

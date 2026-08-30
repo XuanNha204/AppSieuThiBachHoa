@@ -1,7 +1,8 @@
 import { Input } from "@/elements";
-import { Colors, SCREEN_HEIGHT, Sizes } from "@/utils";
+import { AuthScaffold } from "@/components/auth/AuthScaffold";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { Colors, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { FormProvider, useForm } from "react-hook-form";
 import {
@@ -9,7 +10,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
 } from "react-native";
 
 export type TForgotPasswordForm = { email: string };
@@ -60,36 +60,11 @@ export default function ForgotPassword() {
 
   return (
     <FormProvider {...form}>
-      <View style={styles.container}>
-        <Image
-          source={require("../assets/photos/logo.jpg")}
-          style={{ position: "absolute", inset: 0, objectFit: "cover" }}
-        />
-
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0, 0, 0, 0.3)",
-            alignItems: "center",
-            paddingTop: SCREEN_HEIGHT / 10,
-          }}
-        >
-          <View style={styles.card}>
-            {/* Câu chào lớn */}
-            <Text style={styles.welcomeTitle}>
-              Chợ nhà mình xin chào!
-            </Text>
-
-            {/* Tiêu đề nhỏ */}
-            <Text style={styles.screenTitle}>Quên mật khẩu</Text>
-
-            {/* Mô tả ngắn */}
-            <Text style={styles.description}>
-              Nhập email đã đăng ký. Hệ thống sẽ tạo mật khẩu mới và gửi qua
-              email cho bạn.
-            </Text>
-
-            <View style={{ gap: Sizes.md }}>
+      <AuthScaffold
+        eyebrow="Khôi phục tài khoản"
+        title="Tìm lại lối về khu vườn"
+        description="Nhập email đã đăng ký. Mật khẩu mới sẽ được gửi trực tiếp đến hộp thư của bạn."
+      >
               <Input
                 name="email"
                 rules={{
@@ -99,78 +74,31 @@ export default function ForgotPassword() {
                   },
                 }}
                 label="Email"
-                placeholder="Email"
+                placeholder="ban@example.com"
+                textInputProps={{ keyboardType: "email-address", autoCapitalize: "none" }}
               />
 
-              <TouchableOpacity
-                onPress={form.handleSubmit(onSubmit)}
-                style={styles.submitButton}
-              >
-                <Text style={styles.submitText}>Gửi mật khẩu mới</Text>
-              </TouchableOpacity>
+              <PrimaryButton label="Gửi mật khẩu mới" onPress={form.handleSubmit(onSubmit)} />
 
               <TouchableOpacity
                 onPress={() => router.replace("/login")}
-                style={{ marginTop: Sizes.sm, alignItems: "center" }}
+                style={styles.backButton}
               >
                 <Text style={styles.backLoginText}>
                   Quay lại Đăng nhập
                 </Text>
               </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </View>
+      </AuthScaffold>
     </FormProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.Background,
-    position: "relative",
-  },
-  card: {
-    width: "90%",
-    paddingHorizontal: Sizes.md,
-    paddingVertical: Sizes["2xl"],
-    backgroundColor: Colors.Background,
-    borderRadius: Sizes.lg,
-  },
-  welcomeTitle: {
-    fontSize: 26, // chữ to hơn
-    fontWeight: "700",
-    color: Colors.Secondary,
-    textAlign: "center",
-  },
-  screenTitle: {
-    fontSize: Sizes.lg,
-    fontWeight: "600",
-    color: Colors.Secondary,
-    textAlign: "center",
-    marginTop: Sizes["2xs"],
-  },
-  description: {
-    fontSize: Sizes.sm,
-    color: Colors.Secondary,
-    textAlign: "center",
-    paddingTop: Sizes["2xs"],
-    paddingBottom: Sizes.xl,
-  },
-  submitButton: {
-    backgroundColor: Colors.Secondary,
-    paddingVertical: Sizes.sm,
-    borderRadius: Sizes.sm,
-    alignItems: "center",
-  },
-  submitText: {
-    fontWeight: "500",
-    color: Colors.Background,
-  },
+  backButton: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   backLoginText: {
-    fontSize: Sizes.sm,
-    color: Colors.Secondary,
+    fontSize: 14,
+    fontFamily: Typography.semibold,
+    color: Colors.Primary,
     textDecorationLine: "underline",
   },
 });

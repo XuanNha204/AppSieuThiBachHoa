@@ -1,10 +1,14 @@
 import { Icon } from "@/elements";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
+import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
+import * as IntentLauncher from "expo-intent-launcher";
 import React, { useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   NativeModules,
+  Platform,
   StyleSheet,
   TextInput,
   TouchableOpacity,
@@ -12,6 +16,7 @@ import {
 } from "react-native";
 
 const hasVoiceModule = !!(NativeModules as any).RCTVoice;
+const SPEECH_RESULTS_KEY = "android.speech.extra.RESULTS";
 
 type Props = {
   value: string;
@@ -22,29 +27,85 @@ type Props = {
 };
 
 export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loading }: Props) {
-  const [recording, setRecording] = useState(false);
+  const [listening, setListening] = useState(false);
+
+  const applySpeechResult = (spokenText: string) => {
+    const normalizedText = spokenText.trim();
+    if (!normalizedText) return;
+    onChangeText(value.trim() ? `${value.trim()} ${normalizedText}` : normalizedText);
+  };
+
+  const startAndroidSpeechRecognition = async () => {
+    const result = await IntentLauncher.startActivityAsync(
+      "android.speech.action.RECOGNIZE_SPEECH",
+      {
+        extra: {
+          "android.speech.extra.LANGUAGE_MODEL": "free_form",
+          "android.speech.extra.LANGUAGE": "vi-VN",
+          "android.speech.extra.LANGUAGE_PREFERENCE": "vi-VN",
+          "android.speech.extra.PROMPT": "Hãy nói nội dung bạn muốn hỏi",
+          "android.speech.extra.MAX_RESULTS": 3,
+        },
+      }
+    );
+
+    if (result.resultCode !== IntentLauncher.ResultCode.Success) return;
+
+    const extras = (result.extra ?? {}) as Record<string, unknown>;
+    const rawResults = extras[SPEECH_RESULTS_KEY];
+    const spokenText = Array.isArray(rawResults)
+      ? String(rawResults[0] ?? "")
+      : typeof rawResults === "string"
+        ? rawResults
+        : "";
+
+    if (!spokenText) {
+      Alert.alert("Chưa nhận được giọng nói", "Bạn hãy thử nói lại gần micro hơn.");
+      return;
+    }
+
+    applySpeechResult(spokenText);
+  };
+
+  const startNativeSpeechRecognition = async () => {
+    const Voice = require("@react-native-voice/voice").default;
+    Voice.onSpeechResults = (event: any) => {
+      applySpeechResult(event.value?.[0] ?? "");
+      setListening(false);
+    };
+    Voice.onSpeechError = (event: any) => {
+      console.log("Voice recognition error:", event);
+      setListening(false);
+      Alert.alert("Không nhận diện được", "Vui lòng kiểm tra quyền micro và thử lại.");
+    };
+    Voice.onSpeechEnd = () => setListening(false);
+    await Voice.start("vi-VN");
+  };
 
   const handleMicPress = async () => {
-    if (!hasVoiceModule) return;
+    if (loading || listening) return;
     try {
-      const Voice = require("@react-native-voice/voice").default;
-      if (recording) {
-        await Voice.stop();
-        setRecording(false);
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setListening(true);
+
+      if (Platform.OS === "android") {
+        await startAndroidSpeechRecognition();
+      } else if (hasVoiceModule) {
+        await startNativeSpeechRecognition();
       } else {
-        Voice.onSpeechResults = (event: any) => {
-          const text = event.value?.[0] ?? "";
-          if (text) onChangeText(text);
-          setRecording(false);
-        };
-        Voice.onSpeechError = () => setRecording(false);
-        Voice.onSpeechEnd = () => setRecording(false);
-        setRecording(true);
-        await Voice.start("vi-VN");
+        Alert.alert(
+          "Chưa hỗ trợ trên Expo Go iOS",
+          "Tính năng nhập giọng nói trên iPhone cần chạy bằng development build."
+        );
       }
     } catch (e) {
       console.log("Voice error:", e);
-      setRecording(false);
+      Alert.alert(
+        "Không thể mở nhận diện giọng nói",
+        "Hãy kiểm tra ứng dụng nhận diện giọng nói của thiết bị và thử lại."
+      );
+    } finally {
+      if (Platform.OS === "android" || !hasVoiceModule) setListening(false);
     }
   };
 
@@ -72,6 +133,8 @@ export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loadi
     <View style={styles.container}>
       {/* Camera button */}
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Chọn ảnh"
         style={styles.iconBtn}
         onPress={handleCameraPress}
         disabled={loading}
@@ -80,30 +143,35 @@ export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loadi
         <Icon type="feather" name="camera" size={20} color={loading ? "#CCC" : "#666"} />
       </TouchableOpacity>
 
-      {/* Mic button */}
-      {hasVoiceModule && (
-        <TouchableOpacity
-          style={[styles.iconBtn, recording && styles.iconBtnActive]}
-          onPress={handleMicPress}
-          disabled={loading}
-          activeOpacity={0.7}
-        >
+      {/* Voice-to-text button */}
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={listening ? "Đang nhận diện giọng nói" : "Nhập bằng giọng nói"}
+        accessibilityState={{ disabled: loading || listening, busy: listening }}
+        style={[styles.iconBtn, listening && styles.iconBtnActive]}
+        onPress={handleMicPress}
+        disabled={loading || listening}
+        activeOpacity={0.7}
+      >
+        {listening ? (
+          <ActivityIndicator size="small" color={Colors.OnPrimary} />
+        ) : (
           <Icon
             type="feather"
             name="mic"
             size={20}
-            color={recording ? "#fff" : loading ? "#CCC" : "#666"}
+            color={loading ? Colors.TextMuted : Colors.Primary}
           />
-        </TouchableOpacity>
-      )}
+        )}
+      </TouchableOpacity>
 
       {/* Text Input */}
       <View style={styles.inputWrapper}>
         <TextInput
           value={value}
           onChangeText={onChangeText}
-          placeholder="Hỏi gì đó nào..."
-          placeholderTextColor="#999"
+          placeholder={listening ? "Đang nghe tiếng Việt..." : "Hỏi gì đó nào..."}
+          placeholderTextColor={Colors.TextMuted}
           style={styles.input}
           multiline
           maxLength={500}
@@ -116,6 +184,8 @@ export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loadi
 
       {/* Send button */}
       <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="Gửi tin nhắn"
         style={[
           styles.sendBtn,
           (!value.trim() || loading) && styles.sendBtnDisabled,
@@ -125,9 +195,9 @@ export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loadi
         activeOpacity={0.7}
       >
         {loading ? (
-          <ActivityIndicator color="#fff" size="small" />
+          <ActivityIndicator color={Colors.OnPrimary} size="small" />
         ) : (
-          <Icon type="ion" name="send" size={18} color="#fff" />
+          <Icon type="ion" name="send" size={18} color={Colors.OnPrimary} />
         )}
       </TouchableOpacity>
     </View>
@@ -140,51 +210,48 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
     paddingHorizontal: 8,
     paddingVertical: 8,
-    backgroundColor: "#fff",
+    backgroundColor: Colors.Surface,
     borderTopWidth: 1,
-    borderTopColor: "#EBEBEB",
+    borderTopColor: Colors.Border,
     gap: 6,
   },
   iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: "#F5F5F5",
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.SurfaceMuted,
     justifyContent: "center",
     alignItems: "center",
   },
   iconBtnActive: {
-    backgroundColor: Colors.Primary,
+    backgroundColor: Colors.Secondary,
   },
   inputWrapper: {
     flex: 1,
-    backgroundColor: "#F5F5F5",
-    borderRadius: 20,
+    backgroundColor: Colors.SurfaceMuted,
+    borderRadius: Radius.lg,
     paddingHorizontal: 14,
     paddingVertical: 6,
     maxHeight: 100,
   },
   input: {
-    fontSize: 14,
-    color: "#212121",
+    fontSize: 16,
+    fontFamily: Typography.body,
+    color: Colors.Text,
     minHeight: 26,
     paddingVertical: 0,
   },
   sendBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
     backgroundColor: Colors.Primary,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: Colors.Primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
+    ...Shadows.soft,
   },
   sendBtnDisabled: {
-    backgroundColor: "#CCC",
+    backgroundColor: Colors.Border,
     shadowOpacity: 0,
     elevation: 0,
   },

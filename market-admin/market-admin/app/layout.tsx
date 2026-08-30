@@ -4,8 +4,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Chợ Nhà Mình - Bảng Quản Trị",
-  description: "Hệ thống quản trị Chợ Nhà Mình",
+  title: "XuanNha Xanh - Bảng Quản Trị",
+  description: "Hệ thống quản trị XuanNha Xanh",
 };
 
 export default function RootLayout({

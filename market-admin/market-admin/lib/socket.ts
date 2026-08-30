@@ -17,16 +17,8 @@ function getSocket(): Socket {
       reconnectionDelay: 1000,
     });
 
-    socketInstance.on("connect", () => {
-      console.log("✅ Socket connected:", socketInstance?.id);
-    });
-
-    socketInstance.on("disconnect", (reason) => {
-      console.log("❌ Socket disconnected:", reason);
-    });
-
     socketInstance.on("connect_error", (error) => {
-      console.error("❌ Socket connection error:", error.message);
+      console.error("Socket connection error:", error.message);
     });
   }
   return socketInstance;

@@ -111,10 +111,39 @@ export type TOrderDetailResponse = {
   data: TOrder;
 };
 
-/** Chat API: backend trả về { reply: string, products: TProduct[] } */
+/** Chat API response and optional cart-only agent execution metadata. */
+export type TShoppingCartAgentItem = {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  reason?: string;
+};
+
+export type TShoppingCartAgentResult = {
+  type: "budget_meal";
+  permission: "add_to_cart_only";
+  status: "completed" | "partial" | "failed";
+  budget: number;
+  total: number;
+  remaining: number;
+  items: TShoppingCartAgentItem[];
+  failedItems: {
+    productId: string;
+    productName: string;
+    reason: string;
+  }[];
+};
+
 export type TChatResponse = {
   reply: string;
   products: (TProduct & { lowStock?: boolean; cheapPrice?: boolean })[];
+  agent?: TShoppingCartAgentResult;
+  addToCart?: {
+    productId: string;
+    productName: string;
+  };
 };
 
 // Forgot password response (backend đang trả { message: string })
@@ -124,27 +153,13 @@ export type TForgotPasswordResponse = {
 
 export const REQUEST_API = {
   register: async (data: TRegisterForm) => {
-    try {
-      const res = await api.post("/auth/local/signup", data);
-      console.log("response register api ~ ", res.data);
-      return res.data;
-    } catch (error) {
-      console.log("error register api ~ ", error);
-      throw error;
-    }
+    const res = await api.post("/auth/local/signup", data);
+    return res.data;
   },
 
   login: async (data: TLoginForm) => {
-    try {
-      const res = await api.post<TLoginResponse>("/auth/local/login", data);
-      console.log("response login api ~ ", res.data);
-      // ✅ Backend ResponseInterceptor wrap: { success: true, data: { user, accessToken } }
-      // res.data chính là format này, match với TLoginResponse
-      return res.data;
-    } catch (error) {
-      console.log("error login api ~ ", error);
-      throw error;
-    }
+    const res = await api.post<TLoginResponse>("/auth/local/login", data);
+    return res.data;
   },
 
   // ✅ QUÊN MẬT KHẨU
@@ -153,7 +168,6 @@ export const REQUEST_API = {
       "/auth/forgot-password",
       data
     );
-    console.log("response forgot-password api ~ ", res.data);
     return res.data;
   },
 
@@ -211,6 +225,15 @@ export const REQUEST_API = {
     }
   },
 
+  clearCart: async () => {
+    try {
+      const res = await api.delete<{ success: boolean }>("/users/cart");
+      return res.data;
+    } catch (error) {
+      throw new Error(`error clear cart: ${error}`);
+    }
+  },
+
   // ✅ LẤY DANH SÁCH PROMOTION CHO APP – luôn trả mảng TPromotion[]
   getPromotion: async (): Promise<TPromotion[]> => {
     try {
@@ -261,13 +284,16 @@ export const REQUEST_API = {
     }
   },
 
-  /** ✅ Chat AI: trả về { reply, products } */
+  /** Chat AI: supports model failover and budget-agent planning. */
   chat: async (message: string): Promise<TChatResponse> => {
-    const res = await api.post<any>(`/ai/chat`, { message });
+    const res = await api.post<any>(`/ai/chat`, { message }, { timeout: 180000 });
     const data = res.data;
+    const payload = data?.data || data || {};
     return {
-      reply: data?.reply || data?.data?.reply || '',
-      products: data?.products || data?.data?.products || [],
+      reply: payload.reply || "",
+      products: payload.products || [],
+      agent: payload.agent,
+      addToCart: payload.addToCart,
     };
   },
 
@@ -302,6 +328,15 @@ export const REQUEST_API = {
   },
 
   // ✅ LẤY QR CODE THANH TOÁN MB BANK
+  getOrderStatus: async (orderId: string) => {
+    try {
+      const res = await api.get<any>(`/users/orders/${orderId}/status`);
+      return res.data?.data ?? res.data;
+    } catch (error) {
+      throw new Error(`error get order status: ${error}`);
+    }
+  },
+
   getPaymentQR: async (orderId: string) => {
     try {
       const res = await api.get<any>(`/payment/qr/${orderId}`);

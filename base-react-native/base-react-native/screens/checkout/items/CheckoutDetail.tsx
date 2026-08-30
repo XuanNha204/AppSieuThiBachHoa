@@ -1,5 +1,5 @@
 import { useCarts } from "@/screens/home/modules/useCarts";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
 import { useWatch } from "react-hook-form";
 import { StyleSheet, Text, View } from "react-native";
@@ -35,7 +35,7 @@ export function CheckoutDetail() {
 
   return (
     <View style={styles.container}>
-      <Text style={{ fontSize: Sizes.wpx(16) }}>Chi tiết thanh toán</Text>
+      <Text style={styles.title}>Chi tiết thanh toán</Text>
       <View
         style={{
           flexDirection: "row",
@@ -92,9 +92,13 @@ export function CheckoutDetail() {
 }
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.Background,
-    padding: Sizes.sm,
-    borderRadius: Sizes.xs,
+    backgroundColor: Colors.Surface,
+    padding: Sizes.md,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
     gap: Sizes.sm,
+    ...Shadows.soft,
   },
+  title: { color: Colors.Text, fontFamily: Typography.heading, fontSize: Sizes.wpx(18) },
 });

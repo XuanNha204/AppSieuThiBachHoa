@@ -5,25 +5,32 @@ import {
 } from "@react-navigation/native";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts as useInterFonts,
+} from "@expo-google-fonts/inter";
+import {
+  PlayfairDisplay_600SemiBold,
+  PlayfairDisplay_700Bold,
+  useFonts as usePlayfairFonts,
+} from "@expo-google-fonts/playfair-display";
 import "react-native-get-random-values";
 import "react-native-reanimated";
 
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Colors } from "@/utils";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import NetInfo from "@react-native-community/netinfo";
-// ❌ vẫn import, nhưng không còn dùng persister nữa
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import {
   focusManager,
   onlineManager,
   QueryClient,
-  QueryClientProvider, // 👈 thêm cái này
+  QueryClientProvider,
 } from "@tanstack/react-query";
-// ❌ BỎ PersistQueryClientProvider
-// import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { AppState, AppStateStatus, Platform, StyleSheet, View } from "react-native";
+import { AppState, AppStateStatus, Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ToastContainer } from "@/components/ui/Toast";
 
@@ -38,11 +45,6 @@ const queryClient = new QueryClient({
       gcTime: 1000 * 60 * 60 * 24, // 24 hours
     },
   },
-});
-
-// Vẫn khai báo, nhưng không dùng nữa (có thể xoá sau cho sạch)
-const asyncStoragePersister = createAsyncStoragePersister({
-  storage: AsyncStorage,
 });
 
 // Track online status
@@ -63,20 +65,51 @@ AppState.addEventListener("change", onAppStateChange);
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const [interLoaded, interError] = useInterFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+  const [playfairLoaded, playfairError] = usePlayfairFonts({
+    PlayfairDisplay_600SemiBold,
+    PlayfairDisplay_700Bold,
+  });
+
+  if ((!interLoaded || !playfairLoaded) && !interError && !playfairError) {
+    return null;
+  }
+
+  const navigationTheme = {
+    ...(colorScheme === "dark" ? DarkTheme : DefaultTheme),
+    colors: {
+      ...(colorScheme === "dark" ? DarkTheme.colors : DefaultTheme.colors),
+      primary: Colors.Primary,
+      background: Colors.Background,
+      card: Colors.Surface,
+      text: Colors.Text,
+      border: Colors.Border,
+      notification: Colors.Secondary,
+    },
+  };
 
   return (
-    // 🔁 ĐỔI TỪ PersistQueryClientProvider → QueryClientProvider
+    // Use the regular provider for predictable native startup behavior.
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={styles.container}>
         <BottomSheetModalProvider>
-          <ThemeProvider
-            value={colorScheme === "dark" ? DarkTheme : DefaultTheme}
-          >
+          <ThemeProvider value={navigationTheme}>
             <Stack
               screenOptions={{
-                headerStyle: { backgroundColor: Colors.Primary },
-                headerTitleStyle: { color: Colors.Background },
-                headerTintColor: Colors.Background,
+                headerStyle: { backgroundColor: Colors.Surface },
+                headerTitleStyle: {
+                  color: Colors.Text,
+                  fontFamily: "PlayfairDisplay_600SemiBold",
+                  fontSize: 20,
+                },
+                headerTintColor: Colors.Primary,
+                headerShadowVisible: false,
+                contentStyle: { backgroundColor: Colors.Background },
               }}
             >
               {/* Nhóm auth */}
@@ -115,13 +148,8 @@ export default function RootLayout() {
                 options={{ headerShown: false }}
               />
 
-              {/* Modal demo */}
-              <Stack.Screen
-                name="modal"
-                options={{ presentation: "modal", title: "Modal" }}
-              />
             </Stack>
-            <StatusBar style="light" backgroundColor={Colors.Primary} />
+            <StatusBar style="dark" backgroundColor={Colors.Surface} />
             <ToastContainer />
           </ThemeProvider>
         </BottomSheetModalProvider>

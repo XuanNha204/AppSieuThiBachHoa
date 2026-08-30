@@ -5,7 +5,12 @@
 
 // ─── Provider Types ────────────────────────────────────────────────────────────
 
-export type AIProviderType = 'lmstudio' | 'openai' | 'anthropic';
+export type AIProviderType =
+  | 'deepseek'
+  | 'openai'
+  | 'anthropic'
+  | 'nvidia-nim'
+  | 'openrouter';
 
 export interface AIProviderConfig {
   provider: AIProviderType;
@@ -27,7 +32,8 @@ export interface AIChatRequest {
   model: string;
   messages: AIChatMessage[];
   temperature?: number;
-  maxTokens?: number;
+  top_p?: number;
+  max_tokens?: number;
   stream?: boolean;
 }
 
@@ -38,16 +44,17 @@ export interface AIChatResponse {
     index: number;
     message: {
       role: string;
-      content: string;
+      content: string | null;
+      reasoning_content?: string | null;
     };
-    finishReason: string;
+    finish_reason: string;
   }>;
   usage?: {
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
+    prompt_tokens: number;
+    completion_tokens: number;
+    total_tokens: number;
   };
-  error?: string;
+  error?: string | Record<string, unknown>;
 }
 
 export interface AIEmbeddingRequest {
@@ -87,10 +94,35 @@ export interface CategoryMatch {
 export interface ChatResult {
   reply: string;
   products: SanitizedProduct[];
+  agent?: ShoppingCartAgentResult;
   addToCart?: {
     productId: string;
     productName: string;
   };
+}
+
+export interface ShoppingCartAgentItem {
+  productId: string;
+  productName: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  reason?: string;
+}
+
+export interface ShoppingCartAgentResult {
+  type: 'budget_meal';
+  permission: 'add_to_cart_only';
+  status: 'completed' | 'partial' | 'failed';
+  budget: number;
+  total: number;
+  remaining: number;
+  items: ShoppingCartAgentItem[];
+  failedItems: Array<{
+    productId: string;
+    productName: string;
+    reason: string;
+  }>;
 }
 
 export interface SanitizedProduct {
@@ -155,8 +187,16 @@ export interface ProductAssistantResult {
 
 export interface InventoryAnalysisResult {
   insights: string[];
-  restockRecommendations: Array<{ name: string; quantity: number; reason: string }>;
-  discountRecommendations: Array<{ name: string; reason: string; discountPercent: number }>;
+  restockRecommendations: Array<{
+    name: string;
+    quantity: number;
+    reason: string;
+  }>;
+  discountRecommendations: Array<{
+    name: string;
+    reason: string;
+    discountPercent: number;
+  }>;
   promoteRecommendations: Array<{ name: string; reason: string }>;
 }
 

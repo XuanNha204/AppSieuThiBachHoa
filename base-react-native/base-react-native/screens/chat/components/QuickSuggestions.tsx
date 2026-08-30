@@ -1,4 +1,4 @@
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Sizes, Typography } from "@/utils";
 import React from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Icon } from "@/elements";
@@ -12,7 +12,10 @@ type Props = {
 export function QuickSuggestions({ suggestions, onPress, disabled }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>💡 Gợi ý cho bạn:</Text>
+      <View style={styles.labelRow}>
+        <Icon type="ion" name="bulb-outline" size={16} color={Colors.Accent} />
+        <Text style={styles.label}>Gợi ý cho bạn</Text>
+      </View>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -20,6 +23,8 @@ export function QuickSuggestions({ suggestions, onPress, disabled }: Props) {
       >
         {suggestions.map((s, i) => (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Gợi ý: ${s}`}
             key={i}
             style={[styles.chip, disabled && styles.chipDisabled]}
             onPress={() => onPress(s)}
@@ -40,11 +45,11 @@ const styles = StyleSheet.create({
     paddingVertical: Sizes["2xs"],
     paddingHorizontal: Sizes.sm,
   },
+  labelRow: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 8 },
   label: {
     fontSize: 13,
-    color: "#888",
-    marginBottom: 6,
-    fontWeight: "500",
+    color: Colors.TextMuted,
+    fontFamily: Typography.semibold,
   },
   scroll: {
     gap: 8,
@@ -54,10 +59,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "#FFF5F3",
+    minHeight: 44,
+    backgroundColor: Colors.Surface,
     borderWidth: 1,
-    borderColor: "#FFD4CC",
-    borderRadius: 20,
+    borderColor: Colors.Border,
+    borderRadius: Radius.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
   },
@@ -66,7 +72,7 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 13,
-    color: "#333",
-    fontWeight: "500",
+    color: Colors.Text,
+    fontFamily: Typography.medium,
   },
 });

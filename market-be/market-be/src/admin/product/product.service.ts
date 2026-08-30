@@ -10,7 +10,6 @@ import { Product, ProductDocument } from "../../schemas/product.schema";
 import {
   CreateProductDto,
   UpdateProductDto,
-  ProductCategory,
 } from "./dto/product.dto";
 import { PaginationQueryDto } from "src/config/dto/pagination";
 import { EmbeddingService } from "src/ai/embedding.service";
@@ -19,7 +18,6 @@ import { InventoryTransactionService } from "../../inventory-transactions/invent
 import { InventoryTransactionType } from "../../inventory-transactions/inventory-transaction.schema";
 import * as ExcelJS from "exceljs";
 import {
-  CATEGORY_VALUES,
   CATEGORY_VALUES_SET,
   CATEGORY_LABELS_TO_VALUES,
   normalizeCategory,
@@ -182,16 +180,13 @@ ${englishHint}
   async listWithEmbedding() {
     const products = await this.productModel.find().lean();
 
-    const filtered = products.filter((p: any) => {
-      return (
-        Array.isArray(p.embedding) &&
-        p.embedding.length > 0
-      );
-    });
-
-    return filtered.map((p) => ({
+    // Embeddings are now generated locally at query time, so products without
+    // a stored legacy embedding must still be visible to chat and the agent.
+    return products.map((p) => ({
       ...p,
-      embedding: (p as any).embedding.map((x: any) => Number(x)),
+      embedding: Array.isArray((p as any).embedding)
+        ? (p as any).embedding.map((x: any) => Number(x))
+        : [],
     }));
   }
 

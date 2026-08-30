@@ -138,11 +138,13 @@ export function calculateRevenueMetrics(
     .filter((o) => o.createdAt >= startOfWeek)
     .reduce((sum, o) => sum + (o.total || 0), 0);
 
-  const monthRevenue = revenueOrders.reduce((sum, o) => sum + (o.total || 0), 0);
+  const monthRevenue = revenueOrders
+    .filter((o) => o.createdAt >= startOfMonth)
+    .reduce((sum, o) => sum + (o.total || 0), 0);
 
   const todayOrders = revenueOrders.filter((o) => o.createdAt >= startOfToday).length;
   const weekOrders = revenueOrders.filter((o) => o.createdAt >= startOfWeek).length;
-  const monthOrders = revenueOrders.length;
+  const monthOrders = revenueOrders.filter((o) => o.createdAt >= startOfMonth).length;
 
   return { todayRevenue, weekRevenue, monthRevenue, todayOrders, weekOrders, monthOrders };
 }
@@ -216,7 +218,6 @@ export function calculateRevenueByDay(
  *
  * FIX: Uses createProductMap() for O(1) lookup instead of O(n) find().
  * FIX: getProductName() handles all productId formats (ObjectId, string, populated).
- * DEBUG: Logs [PRODUCT_RESOLVE][analytics] for every Unknown product.
  */
 export function calculateTopProducts(
   allOrders: LeanOrder[],
@@ -225,11 +226,6 @@ export function calculateTopProducts(
 ): Array<{ _id: string; name: string; sold: number; revenue: number }> {
   // Build product map with normalized string keys
   const productMap = createProductMap(products as LeanProductMap[]);
-
-  console.log(
-    `[PRODUCT_MAP][analytics] Built map with ${productMap.size} products. ` +
-    `Sample keys: ${Array.from(productMap.keys()).slice(0, 3).join(', ')}`,
-  );
 
   const productStats: Record<
     string,
@@ -264,14 +260,7 @@ export function calculateTopProducts(
     );
   }
 
-  const result = Object.values(productStats)
+  return Object.values(productStats)
     .sort((a, b) => b.revenue - a.revenue)
     .slice(0, limit);
-
-  console.log(
-    `[PRODUCT_RESOLVE][analytics] Top ${result.length}: ` +
-    result.map((p) => `${p.name}(${p.sold})`).join(', '),
-  );
-
-  return result;
 }

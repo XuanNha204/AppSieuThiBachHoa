@@ -64,8 +64,6 @@ const DAY_WEIGHTS: Record<number, number> = {
   4: 0.40, // today: 40%
 };
 
-const WEIGHT_SUM = Object.values(DAY_WEIGHTS).reduce((a, b) => a + b, 0); // = 1.0
-
 function getDayWeight(daysAgo: number): number {
   if (daysAgo <= 0) return DAY_WEIGHTS[4]; // today
   if (daysAgo === 1) return DAY_WEIGHTS[3]; // yesterday
@@ -248,7 +246,7 @@ export class TrendAnalysisService {
 
   private toDailyRevenue(
     d: { date: string; revenue: number; dayName?: string },
-    refDate: Date,
+    _refDate: Date,
   ): DailyRevenue {
     const date = new Date(d.date);
     return {
@@ -262,7 +260,7 @@ export class TrendAnalysisService {
 
   private toDailyRevenue30(
     d: { date: string; revenue: number },
-    refDate: Date,
+    _refDate: Date,
   ): DailyRevenue {
     const date = new Date(d.date);
     return {
@@ -278,7 +276,7 @@ export class TrendAnalysisService {
     days: Array<{ date: string; revenue: number }>,
     count: number,
     offset: number,
-    refDate: Date,
+    _refDate: Date,
   ): Array<{ date: string; revenue: number }> {
     const result: Array<{ date: string; revenue: number }> = [];
     for (let i = count; i < count + offset && i < days.length; i++) {

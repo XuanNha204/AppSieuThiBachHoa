@@ -1,4 +1,4 @@
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { router } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useOrderById } from "../modues/useOrderById";
@@ -39,14 +39,17 @@ export function OrderPaymentAction() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.Background,
+    backgroundColor: Colors.Surface,
     padding: Sizes.sm,
-    borderRadius: Sizes.xs,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    ...Shadows.soft,
     gap: Sizes.sm,
   },
   title: {
     fontSize: Sizes.wpx(16),
-    fontWeight: "600",
+    fontFamily: Typography.heading,
   },
   row: {
     flexDirection: "row",
@@ -55,23 +58,25 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: Sizes.sm,
-    color: Colors.Secondary,
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
   },
   amount: {
     fontSize: Sizes.md,
-    fontWeight: "700",
-    color: Colors.Primary,
+    fontFamily: Typography.bold,
+    color: Colors.Secondary,
   },
   button: {
     backgroundColor: Colors.Primary,
     paddingVertical: Sizes.sm,
-    borderRadius: Sizes.xs,
+    minHeight: 52,
+    borderRadius: Radius.md,
     alignItems: "center",
   },
   buttonText: {
-    color: Colors.Background,
+    color: Colors.OnPrimary,
     fontSize: Sizes.md,
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
   },
   hint: {
     fontSize: Sizes["3xs"],

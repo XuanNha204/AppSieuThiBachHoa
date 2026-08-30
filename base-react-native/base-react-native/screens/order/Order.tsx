@@ -1,5 +1,5 @@
 import { Icon } from "@/elements";
-import { BASE_URL_BE, Colors, Sizes } from "@/utils";
+import { BASE_URL_BE, Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
 import dayjs from "dayjs";
 import { router } from "expo-router";
@@ -80,7 +80,7 @@ export function Order() {
   return (
     <View style={styles.container}>
       {/* TAB TRẠNG THÁI */}
-      <View style={{ backgroundColor: Colors.Background }}>
+      <View style={{ backgroundColor: Colors.Surface, paddingVertical: 6 }}>
         <FlatList
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -91,19 +91,23 @@ export function Order() {
 
             return (
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`Lọc đơn hàng: ${item.label}`}
                 onPress={() => handleSelectStatus(item.key)}
                 style={{
                   paddingHorizontal: Sizes.sm,
-                  paddingVertical: Sizes.md,
-                  borderBottomWidth: isActive ? 2 : 0,
-                  borderBlockColor: Colors.Primary,
+                  minHeight: 44,
+                  justifyContent: "center",
+                  marginHorizontal: 3,
+                  borderRadius: Radius.pill,
+                  backgroundColor: isActive ? Colors.PrimarySoft : "transparent",
                 }}
               >
                 <Text
                   style={{
                     fontSize: Sizes.md,
-                    color: isActive ? Colors.Primary : "#000",
-                    fontWeight: isActive ? "500" : "400",
+                    color: isActive ? Colors.Primary : Colors.TextMuted,
+                    fontFamily: isActive ? Typography.semibold : Typography.body,
                   }}
                 >
                   {item.label}
@@ -131,12 +135,14 @@ export function Order() {
 
           return (
             <View
-              style={{
-                backgroundColor: Colors.Background,
+              style={[{
+                backgroundColor: Colors.Surface,
                 padding: Sizes.sm,
-                borderRadius: Sizes.xs,
+                borderRadius: Radius.lg,
                 gap: Sizes.sm,
-              }}
+                borderWidth: 1,
+                borderColor: Colors.Border,
+              }, Shadows.card]}
             >
               <Text>
                 Ngày đặt đơn:{" "}
@@ -174,8 +180,8 @@ export function Order() {
                             style={{
                               width: Sizes.wpx(80),
                               height: Sizes.wpx(80),
-                              borderRadius: Sizes.xs,
-                              backgroundColor: "#f5f5f5",
+                              borderRadius: Radius.md,
+                              backgroundColor: Colors.SurfaceMuted,
                               overflow: "hidden",
                               justifyContent: "center",
                               alignItems: "center",
@@ -195,7 +201,7 @@ export function Order() {
                                 type="ion"
                                 name="image-outline"
                                 size={Sizes.lg}
-                                color="#ccc"
+                              color={Colors.TextMuted}
                               />
                             )}
                           </View>
@@ -219,7 +225,7 @@ export function Order() {
                 </View>
 
                 <View>
-                  <Text style={{ textAlign: "right", color: Colors.Primary }}>
+                  <Text style={{ textAlign: "right", color: Colors.Secondary, fontFamily: Typography.bold }}>
                     {formatVND(item?.total ?? 0)}đ
                   </Text>
                   <Text style={{ textAlign: "right" }}>
@@ -280,6 +286,8 @@ export function Order() {
                   )}
 
                   <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="Xem chi tiết đơn hàng"
                     onPress={() =>
                       router.push({
                         pathname: "/orders/[orderId]",
@@ -288,12 +296,14 @@ export function Order() {
                     }
                     style={{
                       backgroundColor: Colors.Primary,
-                      borderRadius: Sizes.xs,
+                      minHeight: 44,
+                      justifyContent: "center",
+                      borderRadius: Radius.md,
                       paddingHorizontal: Sizes.md,
                       paddingVertical: Sizes["2xs"],
                     }}
                   >
-                    <Text style={{ color: Colors.Background }}>Chi tiết</Text>
+                    <Text style={{ color: Colors.OnPrimary, fontFamily: Typography.semibold }}>Chi tiết</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -309,5 +319,5 @@ export function Order() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, backgroundColor: Colors.Background },
 });

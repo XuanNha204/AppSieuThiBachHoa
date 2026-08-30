@@ -1,6 +1,6 @@
 export const en = {
   common: {
-    appName: "Chợ Nhà Mình",
+    appName: "XuanNha Xanh",
     adminPanel: "Admin Panel",
     management: "Management",
     loading: "Loading...",

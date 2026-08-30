@@ -77,10 +77,10 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   /**
-   * Broadcast LM Studio status change.
+   * Broadcast hosted AI status change.
    */
-  emitLMStudioStatus(available: boolean, error?: string) {
-    this.server.emit('lm_studio_status', { available, error, updatedAt: new Date() });
+  emitAIStatus(available: boolean, error?: string) {
+    this.server.emit('ai_status', { available, error, updatedAt: new Date() });
   }
 
   /**

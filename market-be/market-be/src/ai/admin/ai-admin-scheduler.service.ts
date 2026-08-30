@@ -3,16 +3,14 @@
  * Background jobs for auto-analytics using setInterval.
  */
 
-import { Injectable, OnModuleInit, OnModuleDestroy, Logger, Inject, forwardRef } from '@nestjs/common';
+import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
 import { AIAdminService } from './ai-admin.service';
 import { AIAdminAnalyticsService } from './ai-admin-analytics.service';
-import { EventsGateway } from '../../events/events.gateway';
 
 @Injectable()
 export class AIAdminSchedulerService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(AIAdminSchedulerService.name);
   private intervals: NodeJS.Timeout[] = [];
-  private eventsGateway: EventsGateway | null = null;
 
   constructor(
     private readonly aiService: AIAdminService,
@@ -33,19 +31,6 @@ export class AIAdminSchedulerService implements OnModuleInit, OnModuleDestroy {
       await this.refreshInsights();
     }, 60 * 60 * 1000);
     this.intervals.push(insightsInterval);
-  }
-
-  private getEventsGateway(): EventsGateway | null {
-    if (this.eventsGateway) return this.eventsGateway;
-    try {
-      const { ApplicationRef } = require('@nestjs/core');
-      // Lazy get to avoid circular dependency
-      const { EventsGateway: GW } = require('../../events/events.gateway');
-      // Access via global application reference trick
-      return null; // will use socket fallback
-    } catch {
-      return null;
-    }
   }
 
   onModuleDestroy() {
@@ -89,7 +74,7 @@ export class AIAdminSchedulerService implements OnModuleInit, OnModuleDestroy {
           const growth = ((today.revenue - yesterday.revenue) / yesterday.revenue) * 100;
 
           if (growth > 20) {
-            const notification = await this.aiService.generateNotification('revenue_spike', {
+            await this.aiService.generateNotification('revenue_spike', {
               todayRevenue: today.revenue,
               yesterdayRevenue: yesterday.revenue,
               growthPercent: growth.toFixed(1),

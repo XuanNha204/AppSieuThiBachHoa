@@ -6,7 +6,7 @@ import {
   View,
 } from "react-native";
 
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Sizes, Typography } from "@/utils";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
 import Markdown from "react-native-markdown-display";
 import { v4 as uuidv4 } from "uuid";
@@ -34,6 +34,7 @@ type TMessage = {
 // ── Quick suggestions ────────────────────────────────────────────────────────
 
 const QUICK_SUGGESTIONS = [
+  "Tôi có 400k, chọn nguyên liệu cho bữa tối",
   "Đồ uống có gì?",
   "Thịt có những loại nào?",
   "Gợi ý bữa tối cho 3 người",
@@ -51,7 +52,7 @@ export function Chat() {
     {
       id: uuidv4(),
       type: "text",
-      text: "Xin chào! 👋 Em là trợ lý mua sắm của Chợ Nhà Mình. Anh/chị cần tìm gì hôm nay ạ?",
+      text: "Xin chào! Em là trợ lý mua sắm của XuanNha Xanh. Anh/chị cần tìm gì hôm nay ạ?",
       fromMe: false,
     },
   ]);
@@ -106,6 +107,28 @@ export function Chat() {
       try {
         const result = await REQUEST_API.chat(trimmed);
 
+        // Budget-agent actions are executed and stock-validated by the backend.
+        if (result.agent?.items.length) {
+          await queryClient.invalidateQueries({ queryKey: ["cart"] });
+          const toastType =
+            result.agent.status === "partial" ? "info" : "success";
+          showToast(
+            `AI đã thêm ${result.agent.items.length} sản phẩm vào giỏ hàng`,
+            toastType,
+          );
+        } else if (result.addToCart) {
+          // Keep explicit commands such as "thêm sữa" backward-compatible.
+          try {
+            await cartMutation.mutateAsync(result.addToCart.productId);
+            showToast(
+              `Đã thêm "${result.addToCart.productName}" vào giỏ hàng`,
+              "success",
+            );
+          } catch {
+            // The mutation already displays a failure toast.
+          }
+        }
+
         // Remove typing indicator and add AI response
         setMessages((prev) => {
           const withoutTyping = prev.filter((m) => m.id !== typingId);
@@ -131,19 +154,12 @@ export function Chat() {
             });
           }
 
-          // Auto add to cart if AI detected
-          if ((result as any).addToCart) {
-            const { productId, productName } = (result as any).addToCart;
-            cartMutation.mutate(productId);
-            showToast(`Đã thêm "${productName}" vào giỏ hàng`, "success");
-          }
-
           // Fallback if nothing
           if (aiMessages.length === 0) {
             aiMessages.push({
               id: uuidv4(),
               type: "text",
-              text: "Em chưa nhận được câu trả lời rõ ràng, bạn hỏi lại giúp em nha? 🥺",
+              text: "Em chưa nhận được câu trả lời rõ ràng, bạn hỏi lại giúp em nha?",
               fromMe: false,
             });
           }
@@ -159,7 +175,7 @@ export function Chat() {
             {
               id: uuidv4(),
               type: "text",
-              text: "Xin lỗi, em đang gặp trục trặc kết nối. Bạn thử gửi lại nha 🥺",
+              text: "Xin lỗi, em đang gặp trục trặc kết nối. Bạn thử gửi lại nha.",
               fromMe: false,
               error: true,
             },
@@ -172,7 +188,7 @@ export function Chat() {
         }, 200);
       }
     },
-    [loading]
+    [cartMutation, loading, queryClient]
   );
 
   // ── Image picked handler ─────────────────────────────────────────────────
@@ -222,9 +238,9 @@ export function Chat() {
           ) : (
             <Markdown
               style={{
-                body: { fontSize: 14, color: "#212121", lineHeight: 20 },
-                strong: { fontWeight: "700", color: "#333" },
-                em: { fontStyle: "italic", color: "#555" },
+                body: { fontSize: 14, color: Colors.Text, lineHeight: 21, fontFamily: Typography.body },
+                strong: { fontFamily: Typography.bold, color: Colors.Text },
+                em: { fontStyle: "italic", color: Colors.TextMuted },
               }}
             >
               {item.text || ""}
@@ -281,7 +297,7 @@ export function Chat() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FAFAFA",
+    backgroundColor: Colors.Background,
   },
   listContent: {
     paddingHorizontal: Sizes.sm,
@@ -302,7 +318,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   bubble: {
-    borderRadius: 16,
+    borderRadius: Radius.md,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
@@ -311,22 +327,23 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 4,
   },
   bubbleBot: {
-    backgroundColor: "#F0F0F0",
+    backgroundColor: Colors.Surface,
     borderBottomLeftRadius: 4,
   },
   bubbleError: {
-    backgroundColor: "#FFF3F3",
-    borderColor: "#FFCDD2",
+    backgroundColor: Colors.ErrorBg,
+    borderColor: Colors.Error,
     borderWidth: 1,
   },
   textMe: {
     color: "#fff",
     fontSize: 14,
     lineHeight: 20,
+    fontFamily: Typography.body,
   },
   errorHint: {
     fontSize: 11,
-    color: Colors.Primary,
+    color: Colors.Error,
     marginTop: 2,
     textAlign: "right",
   },

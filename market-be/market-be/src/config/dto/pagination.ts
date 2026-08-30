@@ -1,5 +1,5 @@
 // dto/pagination-query.dto.ts
-import { IsOptional, IsPositive, IsString, IsIn } from 'class-validator';
+import { IsOptional, IsPositive, IsString } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 

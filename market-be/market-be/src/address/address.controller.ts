@@ -22,7 +22,7 @@ export class AddressController {
       headers: {
         Accept: 'application/json',
         // thay email của bạn vào cho chuẩn
-        'User-Agent': 'ChoNhaMinhServer/1.0 (contact: your-email@example.com)',
+        'User-Agent': 'XuanNhaXanhServer/1.0 (contact: your-email@example.com)',
       },
     });
 

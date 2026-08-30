@@ -1,5 +1,5 @@
 import { Icon } from "@/elements";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
 import { useCallback } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -27,14 +27,14 @@ export function HomeFooter({ bottomOffset = 60 }: { bottomOffset?: number }) {
 
   return (
     <View style={[styles.wrapper, { bottom: bottomOffset }]}>
-      <View style={styles.bar}>
+      <View style={[styles.bar, Shadows.floating]}>
         <View style={styles.leftSection}>
           <View style={styles.iconContainer}>
             <Icon
               type="material"
               name="shopping-cart"
               size={Sizes.xl}
-              color="#fff"
+              color={Colors.OnPrimary}
             />
             <View style={styles.badge}>
               <Text style={styles.badgeText}>
@@ -53,6 +53,8 @@ export function HomeFooter({ bottomOffset = 60 }: { bottomOffset?: number }) {
         </View>
 
         <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Xem giỏ hàng"
           onPress={handlePresentModalPress}
           activeOpacity={0.85}
           style={styles.ctaButton}
@@ -61,7 +63,7 @@ export function HomeFooter({ bottomOffset = 60 }: { bottomOffset?: number }) {
             type="ion"
             name="cart-outline"
             size={Sizes.wpx(18)}
-            color="#fff"
+            color={Colors.OnPrimary}
           />
           <Text style={styles.ctaText}>Xem giỏ hàng</Text>
         </TouchableOpacity>
@@ -82,16 +84,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#1A1A1A",
-    borderRadius: Sizes.md,
+    backgroundColor: Colors.Primary,
+    borderRadius: Radius.lg,
     paddingLeft: Sizes.sm,
     paddingRight: Sizes.xs,
     paddingVertical: Sizes.sm,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.12)",
   },
   leftSection: {
     flexDirection: "row",
@@ -109,13 +108,13 @@ const styles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: Colors.Primary,
+    backgroundColor: Colors.Accent,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 3,
   },
   badgeText: {
-    color: "#fff",
+    color: Colors.OnPrimary,
     fontSize: 10,
     fontWeight: "800",
   },
@@ -124,13 +123,13 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     fontSize: 11,
-    color: "#9E9E9E",
-    fontWeight: "500",
+    color: "rgba(255,255,255,0.72)",
+    fontFamily: Typography.medium,
   },
   priceValue: {
     fontSize: Sizes.wpx(17),
-    fontWeight: "800",
-    color: "#FF6A3D",
+    fontFamily: Typography.bold,
+    color: "#F5C66A",
   },
   priceCurrency: {
     fontSize: Sizes.wpx(13),
@@ -139,20 +138,21 @@ const styles = StyleSheet.create({
   ctaButton: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.Primary,
-    borderRadius: Sizes.sm,
+    minHeight: 44,
+    backgroundColor: Colors.Secondary,
+    borderRadius: Radius.md,
     paddingHorizontal: Sizes.md,
     paddingVertical: Sizes.sm,
     gap: 4,
-    shadowColor: Colors.Primary,
+    shadowColor: Colors.Secondary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.4,
     shadowRadius: 6,
     elevation: 4,
   },
   ctaText: {
-    color: "#fff",
+    color: Colors.OnPrimary,
     fontSize: Sizes.wpx(14),
-    fontWeight: "700",
+    fontFamily: Typography.semibold,
   },
 });

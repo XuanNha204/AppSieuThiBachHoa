@@ -7,7 +7,15 @@ export type Locale = "vi" | "en";
 
 export const translations = { vi, en } as const;
 
-export type Translation = typeof vi;
+type DeepWidenStrings<T> = {
+  [K in keyof T]: T[K] extends string
+    ? string
+    : T[K] extends object
+      ? DeepWidenStrings<T[K]>
+      : T[K];
+};
+
+export type Translation = DeepWidenStrings<typeof vi>;
 
 let currentLocale: Locale = "vi";
 

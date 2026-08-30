@@ -1,4 +1,5 @@
-import { Colors, Sizes } from "@/utils";
+import { Icon } from "@/elements";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -79,8 +80,7 @@ export default function CheckoutBankQR() {
     if (!orderId || showSuccessModal) return;
     
     try {
-      const response = await REQUEST_API.get(`/users/orders/${orderId}/status`);
-      const order = response.data;
+      const order = await REQUEST_API.getOrderStatus(orderId);
       console.log("[Polling] Order status:", order.status, "| payment:", order.payment?.status);
       
       if (order.status === "paid") {
@@ -194,13 +194,13 @@ export default function CheckoutBankQR() {
   const getSocketStatusDisplay = () => {
     switch (socketStatus) {
       case "connected":
-        return { text: "Đã kết nối - Đang chờ thanh toán", color: "#4CAF50", bg: "#E8F5E9" };
+        return { text: "Đã kết nối - Đang chờ thanh toán", color: Colors.Success, bg: Colors.SuccessBg };
       case "connecting":
-        return { text: "Đang kết nối...", color: "#FF9800", bg: "#FFF3E0" };
+        return { text: "Đang kết nối...", color: Colors.Warning, bg: Colors.WarningBg };
       case "disconnected":
-        return { text: "Mất kết nối - Đang kiểm tra tự động", color: "#2196F3", bg: "#E3F2FD" };
+        return { text: "Mất kết nối - Đang kiểm tra tự động", color: Colors.Info, bg: Colors.InfoBg };
       case "error":
-        return { text: "Lỗi kết nối - Đang kiểm tra tự động", color: "#F44336", bg: "#FFEBEE" };
+        return { text: "Lỗi kết nối - Đang kiểm tra tự động", color: Colors.Error, bg: Colors.ErrorBg };
     }
   };
 
@@ -261,7 +261,7 @@ export default function CheckoutBankQR() {
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
             <View style={styles.successIcon}>
-              <Text style={styles.successIconText}>✓</Text>
+              <Icon type="feather" name="check" size={32} color={Colors.OnPrimary} />
             </View>
             
             <Text style={styles.modalTitle}>Thanh toán thành công!</Text>
@@ -272,6 +272,8 @@ export default function CheckoutBankQR() {
             <TouchableOpacity 
               style={styles.closeButton}
               onPress={handleCloseModal}
+              accessibilityRole="button"
+              accessibilityLabel="Đóng thông báo thanh toán thành công"
             >
               <Text style={styles.closeButtonText}>Đóng</Text>
             </TouchableOpacity>
@@ -289,17 +291,21 @@ const styles = StyleSheet.create({
     padding: Sizes.md,
   },
   card: {
-    backgroundColor: "#fff",
-    borderRadius: Sizes.xs,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.lg,
     padding: Sizes.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    ...Shadows.card,
   },
   label: {
     fontSize: Sizes.sm,
-    color: Colors.Secondary,
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
   },
   amount: {
     fontSize: Sizes.xl,
-    fontWeight: "700",
+    fontFamily: Typography.display,
     marginTop: Sizes.xs,
     marginBottom: Sizes.lg,
     color: Colors.Primary,
@@ -307,7 +313,7 @@ const styles = StyleSheet.create({
   qrWrapper: {
     width: "100%",
     aspectRatio: 1,
-    borderRadius: Sizes.xs,
+    borderRadius: Radius.md,
     overflow: "hidden",
     marginBottom: Sizes.lg,
     alignItems: "center",
@@ -322,7 +328,7 @@ const styles = StyleSheet.create({
   },
   infoTitle: {
     fontSize: Sizes.sm,
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
     marginBottom: 4,
   },
   infoText: {
@@ -331,18 +337,21 @@ const styles = StyleSheet.create({
   guide: {
     marginTop: Sizes.lg,
     padding: Sizes.md,
-    backgroundColor: "#fff",
-    borderRadius: Sizes.xs,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
   },
   guideTitle: {
     fontSize: Sizes.sm,
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
     marginBottom: Sizes.xs,
     color: Colors.Text,
   },
   guideText: {
     fontSize: Sizes.sm,
-    color: Colors.Secondary,
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     marginBottom: 4,
   },
   // Status bar styles
@@ -350,7 +359,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: Sizes.sm,
-    borderRadius: Sizes.xs,
+    borderRadius: Radius.md,
     marginBottom: Sizes.md,
   },
   statusDot: {
@@ -361,7 +370,7 @@ const styles = StyleSheet.create({
   },
   statusText: {
     fontSize: Sizes.sm,
-    fontWeight: "500",
+    fontFamily: Typography.medium,
   },
   // Modal styles
   modalOverlay: {
@@ -372,8 +381,8 @@ const styles = StyleSheet.create({
     padding: Sizes.lg,
   },
   modalContent: {
-    backgroundColor: "#fff",
-    borderRadius: Sizes.md,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.lg,
     padding: Sizes.xl,
     alignItems: "center",
     width: "100%",
@@ -383,26 +392,22 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
-    backgroundColor: "#4CAF50",
+    backgroundColor: Colors.Success,
     justifyContent: "center",
     alignItems: "center",
     marginBottom: Sizes.md,
   },
-  successIconText: {
-    fontSize: 32,
-    color: "#fff",
-    fontWeight: "bold",
-  },
   modalTitle: {
     fontSize: Sizes.xl,
-    fontWeight: "700",
+    fontFamily: Typography.display,
     color: Colors.Text,
     marginBottom: Sizes.sm,
     textAlign: "center",
   },
   modalText: {
     fontSize: Sizes.md,
-    color: Colors.Secondary,
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     textAlign: "center",
     marginBottom: Sizes.lg,
     lineHeight: 22,
@@ -411,13 +416,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.Primary,
     paddingVertical: Sizes.sm,
     paddingHorizontal: Sizes.xl,
-    borderRadius: Sizes.xs,
+    minHeight: 52,
+    borderRadius: Radius.md,
     minWidth: 120,
     alignItems: "center",
   },
   closeButtonText: {
-    color: "#fff",
+    color: Colors.OnPrimary,
     fontSize: Sizes.md,
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
   },
 });

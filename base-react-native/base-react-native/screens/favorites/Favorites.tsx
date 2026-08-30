@@ -9,7 +9,7 @@ import {
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Sizes, Typography } from "@/utils";
 import { Icon } from "@/elements";
 import { EmptyFavorites } from "@/components/ui/EmptyState";
 import { HomeSkeleton } from "@/components/ui/Skeleton";
@@ -68,7 +68,7 @@ export function Favorites() {
     <View style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Quay lại" onPress={() => router.back()} style={styles.backBtn}>
           <Icon type="ion" name="chevron-back" size={22} color={Colors.Primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>Yêu thích</Text>
@@ -110,9 +110,11 @@ const styles = StyleSheet.create({
     paddingTop: Sizes.xl * 2,
     paddingBottom: Sizes.sm,
     paddingHorizontal: Sizes.sm,
-    backgroundColor: Colors.Background,
+    backgroundColor: Colors.Surface,
+    borderBottomLeftRadius: Radius.lg,
+    borderBottomRightRadius: Radius.lg,
   },
   backBtn: { width: 40, height: 40, alignItems: "center", justifyContent: "center" },
-  headerTitle: { fontSize: 18, fontWeight: "700", color: "#1a1a1a" },
+  headerTitle: { fontSize: 22, fontFamily: Typography.heading, color: Colors.Text },
   row: { flexDirection: "row", gap: Sizes.xs },
 });

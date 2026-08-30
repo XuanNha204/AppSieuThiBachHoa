@@ -291,7 +291,7 @@ export class HealthScoreService {
 
   // ─── Customer Health ────────────────────────────────────────────────────────
 
-  private computeCustomerHealth(customers: CustomerAnalytics, orders: OrderAnalytics): DimensionHealth {
+  private computeCustomerHealth(customers: CustomerAnalytics, _orders: OrderAnalytics): DimensionHealth {
     const metrics: Record<string, number> = {};
     let score = 0;
 

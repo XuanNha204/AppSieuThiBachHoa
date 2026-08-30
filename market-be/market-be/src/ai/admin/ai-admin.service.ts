@@ -1,12 +1,12 @@
 /**
  * AI Admin Service
  * Central AI service for all admin operations.
- * Migrated from Gemini to LM Studio (OpenAI-compatible API).
+ * Uses ordered NVIDIA NIM and optional OpenRouter model pools.
  * Features: rate limiting, caching, retry.
  */
 
 import { Injectable, Logger } from '@nestjs/common';
-import { LMStudioProvider } from '../providers/lmstudio.provider';
+import { AIGatewayProvider } from '../providers/ai-gateway.provider';
 import { AIAdminCacheService } from './ai-admin-cache.service';
 import { ADMIN_PROMPTS } from '../prompts/ai-prompts';
 import type {
@@ -29,9 +29,9 @@ export class AIAdminService {
 
   constructor(
     private readonly cacheService: AIAdminCacheService,
-    private readonly lmProvider: LMStudioProvider,
+    private readonly aiProvider: AIGatewayProvider,
   ) {
-    this.logger.log(`AIAdminService initialized with LM Studio (model: ${this.lmProvider.getModel()})`);
+    this.logger.log(`AIAdminService initialized (model: ${this.aiProvider.getModel()})`);
   }
 
   // ─── Rate Limiting ───────────────────────────────────────────────────────
@@ -73,8 +73,8 @@ export class AIAdminService {
       const messages: AIChatMessage[] = [
         { role: 'user', content: prompt },
       ];
-      this.logger.debug(`[AI_ADMIN_CALL] Sending to LM Studio | prompt_length=${prompt.length} | temp=0.7 | maxTokens=600`);
-      const response = await this.lmProvider.chat(messages, { temperature: 0.7, maxTokens: 600 });
+      this.logger.debug(`[AI_ADMIN_CALL] Sending to NVIDIA NIM | prompt_length=${prompt.length} | temp=0.7 | maxTokens=600`);
+      const response = await this.aiProvider.chat(messages, { temperature: 0.7, maxTokens: 600 });
       this.logger.debug(`[AI_ADMIN_RESPONSE] Received | response_length=${response.length}`);
 
       if (cacheKey && response.length > 10) {
@@ -114,7 +114,7 @@ export class AIAdminService {
         { role: 'system', content: 'Bạn là chuyên gia marketing bách hóa. Trả lời bằng JSON hợp lệ, không giải thích gì thêm.' },
         { role: 'user', content: prompt },
       ];
-      const response = await this.lmProvider.chat(messages, { temperature: 0.3, maxTokens: 500 });
+      const response = await this.aiProvider.chat(messages, { temperature: 0.3, maxTokens: 500 });
 
       const jsonMatch = response.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
@@ -240,7 +240,7 @@ export class AIAdminService {
         { role: 'system', content: 'Bạn là chuyên gia marketing bách hóa. Trả lời theo format đã cho, không giải thích gì thêm.' },
         { role: 'user', content: prompt },
       ];
-      const response = await this.lmProvider.chat(messages, { temperature: 0.5, maxTokens: 200 });
+      const response = await this.aiProvider.chat(messages, { temperature: 0.5, maxTokens: 200 });
 
       let title = '', content = '', level = 'normal', action = '';
       const lines = response.split('\n').filter(Boolean);
@@ -287,14 +287,14 @@ export class AIAdminService {
   // ─── Full Sales Prediction (AI analysis only) ────────────────────────────
 
   /**
-   * Sends structured business data to LM Studio for AI analysis.
+   * Sends structured business data to the NVIDIA NIM model pool for AI analysis.
    * Returns AI-generated insights, strategy, and recommendations.
    * This is the AI component only — actual forecasting is done by AIAdminPredictionService.
    */
   async generateSalesPrediction(contextData: string): Promise<string> {
     const cacheKey = `sales_predict_ai_${Math.floor(Date.now() / 3600000)}`;
     const prompt = `
-Bạn là chuyên gia phân tích kinh doanh cho cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là chuyên gia phân tích kinh doanh cho cửa hàng bách hóa "XuanNha Xanh".
 Dựa trên báo cáo kinh doanh tuần này, hãy phân tích và đưa ra chiến lược.
 
 DỮ LIỆU KINH DOANH:

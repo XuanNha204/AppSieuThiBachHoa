@@ -1,13 +1,14 @@
 // screens/account/Account.tsx
 import { Icon } from "@/elements";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert,
   Image,
-  
+  ScrollView,
   Text,
   TouchableOpacity,
   View,
@@ -109,7 +110,7 @@ export function Account() {
   const handleSupportInfo = () => {
     Alert.alert(
       "Liên hệ hỗ trợ",
-      "📞 Số điện thoại: 0829 992 812\n📧 Email: ngu@gmail.com"
+      "Số điện thoại: 0829 992 812\nEmail: support@xuannhaxanh.vn"
     );
   };
 
@@ -122,12 +123,15 @@ export function Account() {
     onPress?: () => void
   ) => (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={label}
       onPress={onPress}
       style={{
         flexDirection: "row",
         alignItems: "center",
         paddingVertical: Sizes.sm,
         paddingHorizontal: Sizes.sm,
+        minHeight: 52,
       }}
       activeOpacity={0.7}
     >
@@ -142,11 +146,13 @@ export function Account() {
           flex: 1,
           marginLeft: Sizes.sm,
           fontSize: Sizes.wpx(14),
+          color: Colors.Text,
+          fontFamily: Typography.medium,
         }}
       >
         {label}
       </Text>
-      <Icon type="ion" name="chevron-forward" size={18} color={"#999"} />
+      <Icon type="ion" name="chevron-forward" size={18} color={Colors.TextMuted} />
     </TouchableOpacity>
   );
 
@@ -154,7 +160,10 @@ export function Account() {
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.Background }}>
       <View style={{ flex: 1 }}>
         {/* HEADER */}
-        <View
+        <LinearGradient
+          colors={["#10291F", "#174A35", "#356A4D"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
           style={{
             flexDirection: "row",
             alignItems: "center",
@@ -163,6 +172,8 @@ export function Account() {
             paddingHorizontal: Sizes.md,
             paddingTop: Sizes.sm,
             paddingBottom: Sizes.lg,
+            borderBottomLeftRadius: Radius.xl,
+            borderBottomRightRadius: Radius.xl,
           }}
         >
           <View
@@ -170,7 +181,7 @@ export function Account() {
               width: avatarSize,
               height: avatarSize,
               borderRadius: avatarSize / 2,
-              backgroundColor: Colors.Background,
+              backgroundColor: Colors.Surface,
               justifyContent: "center",
               alignItems: "center",
               overflow: "hidden",
@@ -187,7 +198,7 @@ export function Account() {
                 style={{
                   color: Colors.Primary,
                   fontSize: Sizes.wpx(26),
-                  fontWeight: "700",
+                  fontFamily: Typography.display,
                 }}
               >
                 {initials}
@@ -199,7 +210,7 @@ export function Account() {
             <Text
               style={{
                 color: Colors.Background,
-                fontWeight: "700",
+                fontFamily: Typography.heading,
                 fontSize: Sizes.wpx(18),
               }}
             >
@@ -226,10 +237,12 @@ export function Account() {
               </Text>
             ) : null}
           </View>
-        </View>
+        </LinearGradient>
 
         {/* BODY */}
-        <View
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingBottom: 110 }}
           style={{
             paddingHorizontal: Sizes.sm,
             paddingTop: Sizes.md,
@@ -239,14 +252,12 @@ export function Account() {
           {/* Tài khoản */}
           <View
             style={{
-              backgroundColor: "#fff",
-              borderRadius: Sizes.xs,
+              backgroundColor: Colors.Surface,
+              borderRadius: Radius.lg,
               marginBottom: Sizes.md,
-              shadowColor: "#000",
-              shadowOpacity: 0.05,
-              shadowOffset: { width: 0, height: 1 },
-              shadowRadius: 3,
-              elevation: 2,
+              ...Shadows.card,
+              borderWidth: 1,
+              borderColor: Colors.Border,
             }}
           >
             <Text
@@ -254,8 +265,9 @@ export function Account() {
                 paddingHorizontal: Sizes.sm,
                 paddingTop: Sizes.sm,
                 paddingBottom: Sizes["2xs"],
-                fontWeight: "600",
-                color: "#777",
+                fontFamily: Typography.semibold,
+                color: Colors.Secondary,
+                letterSpacing: 0.8,
               }}
             >
               Tài khoản
@@ -280,14 +292,12 @@ export function Account() {
           {/* Hỗ trợ */}
           <View
             style={{
-              backgroundColor: "#fff",
-              borderRadius: Sizes.xs,
+              backgroundColor: Colors.Surface,
+              borderRadius: Radius.lg,
               marginBottom: Sizes.md,
-              shadowColor: "#000",
-              shadowOpacity: 0.05,
-              shadowOffset: { width: 0, height: 1 },
-              shadowRadius: 3,
-              elevation: 2,
+              ...Shadows.card,
+              borderWidth: 1,
+              borderColor: Colors.Border,
             }}
           >
             <Text
@@ -295,8 +305,9 @@ export function Account() {
                 paddingHorizontal: Sizes.sm,
                 paddingTop: Sizes.sm,
                 paddingBottom: Sizes["2xs"],
-                fontWeight: "600",
-                color: "#777",
+                fontFamily: Typography.semibold,
+                color: Colors.Secondary,
+                letterSpacing: 0.8,
               }}
             >
               Hỗ trợ
@@ -311,26 +322,29 @@ export function Account() {
 
           {/* Đăng xuất */}
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Đăng xuất"
             onPress={handleLogout}
             style={{
               marginTop: Sizes.sm,
-              backgroundColor: Colors.Primary,
-              paddingVertical: Sizes.sm,
-              borderRadius: Sizes.xs,
+              backgroundColor: Colors.Secondary,
+              minHeight: 52,
+              justifyContent: "center",
+              borderRadius: Radius.md,
               alignItems: "center",
             }}
           >
             <Text
               style={{
                 color: Colors.Background,
-                fontWeight: "600",
+                fontFamily: Typography.semibold,
                 fontSize: Sizes.wpx(16),
               }}
             >
               Đăng xuất
             </Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </View>
     </SafeAreaView>
   );

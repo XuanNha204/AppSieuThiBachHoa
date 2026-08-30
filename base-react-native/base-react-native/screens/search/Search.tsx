@@ -1,5 +1,5 @@
 import { Icon, Input } from "@/elements";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { TProduct } from "@/utils/api/request";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
@@ -293,11 +293,13 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.Background,
   },
   headerWrapper: {
-    backgroundColor: Colors.Primary,
+    backgroundColor: Colors.Surface,
     paddingTop: Sizes.xl * 2,
     paddingBottom: Sizes.sm,
     paddingHorizontal: Sizes.sm,
-    elevation: 4,
+    borderBottomLeftRadius: Radius.lg,
+    borderBottomRightRadius: Radius.lg,
+    ...Shadows.soft,
   },
   headerRow: {
     flexDirection: "row",
@@ -305,23 +307,24 @@ const styles = StyleSheet.create({
     gap: Sizes.sm,
   },
   backButton: {
-    width: Sizes.wpx(32),
-    height: Sizes.wpx(32),
-    borderRadius: Sizes.wpx(16),
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
   },
   headerSearchWrapper: {
     flex: 1,
-    backgroundColor: Colors.Background,
-    borderRadius: Sizes.xs,
+    backgroundColor: Colors.SurfaceMuted,
+    borderRadius: Radius.md,
     paddingRight: Sizes.xs,
   },
   resultTitle: {
     paddingHorizontal: Sizes.sm,
     paddingVertical: Sizes["2xs"],
     fontSize: Sizes.sm,
-    color: "#424242",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
   },
   row: {
     flexDirection: "row",
@@ -345,8 +348,8 @@ const styles = StyleSheet.create({
   },
   recentTitle: {
     fontSize: Sizes.sm,
-    fontWeight: "700",
-    color: "#424242",
+    fontFamily: Typography.heading,
+    color: Colors.Text,
     marginBottom: Sizes["2xs"],
   },
   recentRow: {
@@ -363,13 +366,14 @@ const styles = StyleSheet.create({
   },
   recentText: {
     fontSize: Sizes.sm,
-    color: "#212121",
+    color: Colors.Text,
+    fontFamily: Typography.body,
     flex: 1,
   },
   recentDeleteBtn: {
-    width: Sizes.wpx(28),
-    height: Sizes.wpx(28),
-    borderRadius: Sizes.wpx(14),
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
   },
@@ -388,14 +392,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: Sizes.lg,
     paddingVertical: Sizes.sm,
-    borderRadius: Sizes.lg,
-    backgroundColor: "#4CAF50",
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.Success,
     gap: Sizes.xs,
     elevation: 6,
   },
   toastText: {
     color: "#fff",
-    fontWeight: "700",
+    fontFamily: Typography.bold,
     fontSize: Sizes.md,
   },
 });

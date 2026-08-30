@@ -1,15 +1,15 @@
 /**
  * AI Service — Customer-Facing Chat
  *
- * Migrated from Gemini to LM Studio (OpenAI-compatible API).
- * Uses LMStudioProvider for all AI calls.
+ * Uses ordered NVIDIA NIM and optional OpenRouter model pools.
  */
 
 import { Injectable, Logger } from '@nestjs/common';
-import { LMStudioProvider } from './providers/lmstudio.provider';
+import { AIGatewayProvider } from './providers/ai-gateway.provider';
 import { EmbeddingService } from './embedding.service';
 import { ProductService } from 'src/admin/product/product.service';
 import { LanguageUtils, MathUtils } from './utils/ai.utils';
+import { ShoppingAgentService } from './shopping-agent.service';
 import type {
   ChatResult,
   IntentType,
@@ -45,6 +45,7 @@ export class AIService {
   private readonly CHEAP_PRICE_THRESHOLD = 50000;
 
   public readonly quickSuggestions: string[] = [
+    'Tôi có 400k, hãy chọn nguyên liệu cho bữa tối và thêm vào giỏ',
     'Hôm nay ăn gì?',
     'Thịt có những loại nào?',
     'Gợi ý bữa tối cho 3 người',
@@ -97,9 +98,10 @@ export class AIService {
   constructor(
     private readonly productService: ProductService,
     private readonly embeddingService: EmbeddingService,
-    private readonly lmProvider: LMStudioProvider,
+    private readonly aiProvider: AIGatewayProvider,
+    private readonly shoppingAgent: ShoppingAgentService,
   ) {
-    this.logger.log(`AIService initialized with LM Studio (model: ${this.lmProvider.getModel()})`);
+    this.logger.log(`AIService initialized (model: ${this.aiProvider.getModel()})`);
   }
 
   // ─── Text Utilities ────────────────────────────────────────────────────────
@@ -192,8 +194,17 @@ export class AIService {
   private async searchByEmbedding(query: string, products: any[], limit = 4): Promise<any[]> {
     try {
       const qEmbed = await this.embeddingService.generateEmbedding(query);
-      return products
-        .map((p) => ({ p, sim: MathUtils.cosine(qEmbed, p.embedding as number[]) }))
+      const scoredProducts = await Promise.all(
+        products.map(async (p) => {
+          // Recompute locally so embeddings created by the legacy provider do
+          // not need a database migration before search remains consistent.
+          const productText = `${p.name || ''} ${p.category || ''} ${p.description || ''}`;
+          const productEmbedding = await this.embeddingService.generateEmbedding(productText);
+          return { p, sim: MathUtils.cosine(qEmbed, productEmbedding) };
+        }),
+      );
+
+      return scoredProducts
         .filter((x) => x.sim > this.MIN_SIMILARITY)
         .sort((a, b) => b.sim - a.sim)
         .slice(0, limit)
@@ -307,7 +318,7 @@ export class AIService {
     };
 
     return [
-      'Bạn là nhân viên tư vấn bán hàng tại cửa hàng bách hóa Chợ Nhà Mình.',
+      'Bạn là nhân viên tư vấn bán hàng tại cửa hàng bách hóa XuanNha Xanh.',
       'Trả lời KHÁCH HÀNG bằng tiếng Việt có dấu, ngắn gọn, thân thiện. BẮT ĐẦU câu trả lời bằng "Dạ".',
       intentGuideMap[intent] || 'Tư vấn sản phẩm phù hợp: tên, giá, lý do nên mua.',
       'Nếu hỏi sản phẩm cửa hàng không bán → trả lời lịch sự rằng chuyên bách hóa thực phẩm, không bán món đó.',
@@ -348,7 +359,7 @@ export class AIService {
         { role: 'user', content: userMsg },
       ];
 
-      const content = await this.lmProvider.chat(messages, { temperature: 0.7, maxTokens: 300 });
+      const content = await this.aiProvider.chat(messages, { temperature: 0.7, maxTokens: 300 });
 
       if (this.isPromptLeak(content)) {
         this.logger.warn('Prompt leak detected, using fallback');
@@ -440,15 +451,18 @@ export class AIService {
 
   private readonly ADD_TO_CART_PATTERNS = [
     /^(them|add|dat|mua)\s+/,
-    /^(them|add|dat|mua)\s+(combo|bo\s+)?(.+)/,
-    /^(lay|cho|choi)\s+(.+)/,
+    /^(lay)\s+/,
+    /^toi muon (them|add|dat|mua|lay)\s+/,
   ];
 
   private detectAddToCart(norm: string, original: string, allProducts: any[]): ChatResult | null {
+    if (!this.ADD_TO_CART_PATTERNS.some((pattern) => pattern.test(norm))) {
+      return null;
+    }
+
     const addPatterns = [
-      /^(them|add|dat|mua)\s+(.+)/,
-      /^((combo|bo)\s+)?(.+)/,
-      /^(lay|cho|choi)\s+(.+)/,
+      /^(?:them|add|dat|mua|lay)\s+(?:combo\s+|bo\s+)?(.+)/,
+      /^toi muon (?:them|add|dat|mua|lay)\s+(?:combo\s+|bo\s+)?(.+)/,
     ];
 
     let targetTokens: string[] = [];
@@ -489,7 +503,7 @@ export class AIService {
 
   // ─── Main Chat Entry Point ─────────────────────────────────────────────────
 
-  async chat(userMessage: string): Promise<ChatResult> {
+  async chat(userMessage: string, userId: string): Promise<ChatResult> {
     try {
       const trimmed = (userMessage || '').trim();
       if (!trimmed) {
@@ -510,8 +524,23 @@ export class AIService {
 
       if (intent === 'greeting') {
         return {
-          reply: 'Dạ, chào anh/chị! Em là nhân viên tư vấn Chợ Nhà Mình. Anh/chị cần tìm sản phẩm gì ạ? 😊',
+          reply: 'Dạ, chào anh/chị! Em là nhân viên tư vấn XuanNha Xanh. Anh/chị cần tìm sản phẩm gì ạ? 😊',
           products: [],
+        };
+      }
+
+      const agentExecution = await this.shoppingAgent.planAndAdd(
+        trimmed,
+        userId,
+        allProducts,
+      );
+      if (agentExecution) {
+        return {
+          reply: agentExecution.reply,
+          products: agentExecution.products.map((product) =>
+            this.sanitizeProductForClient(product),
+          ),
+          agent: agentExecution.agent,
         };
       }
 

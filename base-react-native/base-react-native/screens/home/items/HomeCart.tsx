@@ -1,4 +1,5 @@
 import { Icon } from "@/elements";
+import { showToast } from "@/components/ui/Toast";
 import { Colors, Sizes } from "@/utils";
 import { TProduct } from "@/utils/api/request";
 import { formatVND } from "@/utils/helpers";
@@ -12,9 +13,10 @@ import {
 } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import React, { createRef, useCallback, useMemo } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCarts } from "../modules/useCarts";
+import { useCartMutations } from "../modules/useCartMutations";
 import { HomeCartItem } from "./HomeCartItem";
 
 export const cartBottomSheetModalRef = createRef<BottomSheetModal>();
@@ -31,6 +33,7 @@ type TCartItem = {
 export function HomeCart() {
   const { data, refetch, isFetching } = useCarts();
   const carts: TCartItem[] = (data?.items ?? []) as TCartItem[];
+  const { clearCart } = useCartMutations();
   const { bottom } = useSafeAreaInsets();
 
   const totalCarts = useMemo(() => {
@@ -66,6 +69,27 @@ export function HomeCart() {
     ),
     []
   );
+
+  const handleClearCart = useCallback(() => {
+    if (!carts.length || clearCart.isPending) return;
+
+    Alert.alert(
+      "Xóa toàn bộ giỏ hàng",
+      "Bạn chắc chắn muốn xóa tất cả sản phẩm khỏi giỏ hàng?",
+      [
+        { text: "Hủy", style: "cancel" },
+        {
+          text: "Xóa toàn bộ",
+          style: "destructive",
+          onPress: () =>
+            clearCart.mutate(undefined, {
+              onSuccess: () => showToast("Đã xóa toàn bộ giỏ hàng", "success"),
+              onError: () => showToast("Không thể xóa giỏ hàng", "error"),
+            }),
+        },
+      ]
+    );
+  }, [carts.length, clearCart]);
 
   const renderFooter = useCallback(
     (props: BottomSheetFooterProps) => (
@@ -135,7 +159,7 @@ export function HomeCart() {
               disabled={isFetching}
             >
               <Text style={{ fontWeight: "500", color: Colors.Background }}>
-                {isFetching ? "Đang tải..." : "Giao hàng"}
+                {isFetching ? "Đang tải..." : "Thanh toán"}
               </Text>
             </TouchableOpacity>
           </View>
@@ -181,6 +205,30 @@ export function HomeCart() {
           return <HomeCartItem cart={cart} />;
         }}
         contentContainerStyle={styles.contentContainer}
+        ListHeaderComponent={
+          carts.length ? (
+            <View style={styles.header}>
+              <Text style={styles.headerTitle}>Giỏ hàng</Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="Xóa toàn bộ giỏ hàng"
+                disabled={clearCart.isPending}
+                onPress={handleClearCart}
+                style={styles.clearButton}
+              >
+                <Icon
+                  type="evil"
+                  name="trash"
+                  size={Sizes.lg}
+                  color="#C62828"
+                />
+                <Text style={styles.clearButtonText}>
+                  {clearCart.isPending ? "Đang xóa..." : "Xóa toàn bộ"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : null
+        }
         ListEmptyComponent={renderEmptyComponent}
       />
     </BottomSheetModal>
@@ -191,5 +239,29 @@ const styles = StyleSheet.create({
   contentContainer: {
     padding: Sizes.md,
     paddingBottom: Sizes.wpx(65),
+  },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: Sizes.xs,
+  },
+  headerTitle: {
+    color: Colors.Primary,
+    fontSize: Sizes.wpx(18),
+    fontWeight: "600",
+  },
+  clearButton: {
+    minHeight: Sizes.wpx(36),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Sizes.wpx(4),
+    paddingHorizontal: Sizes.xs,
+    borderRadius: Sizes.wpx(6),
+    backgroundColor: "#FFEBEE",
+  },
+  clearButtonText: {
+    color: "#C62828",
+    fontWeight: "600",
   },
 });

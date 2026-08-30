@@ -44,7 +44,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         name: response.data.user.name,
         token: response.data.accessToken,
       }
-      console.log("🚀 ~ login ~ userData:", userData)
 
       setUser(userData)
       localStorage.setItem("admin_user", JSON.stringify(userData))

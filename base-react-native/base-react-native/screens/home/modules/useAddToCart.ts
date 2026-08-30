@@ -81,7 +81,7 @@ export function useAddToCart() {
       // sync lại cart
       await queryClient.invalidateQueries({ queryKey: ["APP", "CARTS"] });
 
-      // 👉 cực quan trọng: sync lại PRODUCT để stock cập nhật
+      // Synchronize product data so stock is updated.
       await queryClient.invalidateQueries({ queryKey: ["APP", "PRODUCTS"] });
     },
   });

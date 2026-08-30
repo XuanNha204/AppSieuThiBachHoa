@@ -1,7 +1,7 @@
 /**
  * Pure Real-time Admin Dashboard
  *
- * NO AI - NO LM Studio - NO analytics engine
+ * NO hosted AI - NO prediction engine
  * Chỉ đọc dữ liệu thật từ MongoDB, hiển thị realtime.
  */
 
@@ -98,11 +98,6 @@ export default function DashboardPage() {
       const data = raw?.data?.data ?? raw?.data ?? raw;
       setSummary(data);
       setLastUpdated(new Date());
-      console.log(
-        `[DASHBOARD_FETCH] ok | monthRevenue=${data?.revenue?.monthRevenue} ` +
-          `weekRevenue=${data?.revenue?.weekRevenue} todayOrders=${data?.revenue?.todayOrders} ` +
-          `weekOrders=${data?.revenue?.weekOrders}`,
-      );
     } catch (err) {
       console.error("[DASHBOARD_FETCH] error:", err);
     } finally {
@@ -115,19 +110,15 @@ export default function DashboardPage() {
   useSocketClient({
     enabled: true,
     onNewOrder: () => {
-      console.log("[DASHBOARD_REALTIME_UPDATE] new_order event received");
       loadData();
     },
     onOrderPaid: () => {
-      console.log("[DASHBOARD_REALTIME_UPDATE] order_paid event received");
       loadData();
     },
     onOrderUpdated: () => {
-      console.log("[DASHBOARD_REALTIME_UPDATE] order_updated event received");
       loadData();
     },
     onInventoryUpdated: () => {
-      console.log("[DASHBOARD_REALTIME_UPDATE] inventory_updated event received");
       loadData();
     },
   });
@@ -156,9 +147,11 @@ export default function DashboardPage() {
   // ─── Derived data ─────────────────────────────────────────────────────────
 
   const revenueByDay = summary?.revenueByDay ?? [];
+  const weekOrders = summary?.revenue.weekOrders ?? 0;
+  const weekRevenue = summary?.revenue.weekRevenue ?? 0;
   const avgOrderValue =
-    summary?.revenue.weekOrders > 0
-      ? Math.round(summary.revenue.weekRevenue / summary.revenue.weekOrders)
+    weekOrders > 0
+      ? Math.round(weekRevenue / weekOrders)
       : 0;
 
   const orderStatusData = summary

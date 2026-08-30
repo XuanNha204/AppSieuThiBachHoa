@@ -42,15 +42,11 @@ export class DeadProductService {
     products: ProductAnalytics,
     orders: OrderAnalytics,
   ): DeadProduct[] {
-    const now = new Date();
     const deadProducts: DeadProduct[] = [];
 
     // ── Analyze top-selling list for low performers ─────────────────────────────
     for (const p of products.topSelling) {
       // Use sales velocity as a signal: sold=0 or sold<3 over the period = slow
-      const daysActive = orders.ordersWeek > 0 ? 7 : 30;
-      const avgDailySales = p.sold / daysActive;
-
       // Products with sold < 3 AND revenue < avg order value × 3 are "dead"
       const isLowPerformer = p.sold < 3 && p.revenue < orders.avgOrderValue * 3;
       if (!isLowPerformer) continue;
@@ -176,7 +172,7 @@ export class DeadProductService {
     deadScore: number,
     totalSold: number,
     totalRevenue: number,
-    avgOrderValue: number,
+    _avgOrderValue: number,
   ): string {
     const parts: string[] = [];
 

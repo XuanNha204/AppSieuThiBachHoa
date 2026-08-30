@@ -8,7 +8,7 @@ import axios from "axios";
 // - Thiết bị thật (cùng mạng): http://<IP-máy-bạn>:5005
 // - Ngrok (HTTPS tunnel - hoạt động mọi nơi):
 // export const BASE_URL_BE = "https://xxx.ngrok-free.dev";
-export const BASE_URL_BE = "http://10.15.77.137:5005";
+export const BASE_URL_BE = "http://192.168.1.16:5005";
 
 const api = axios.create({
   baseURL: BASE_URL_BE,
@@ -31,12 +31,7 @@ api.interceptors.request.use(
       if (!isAuthRequest) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${token}`;
-        console.log("[Axios] Token attached for:", url);
-      } else {
-        console.log("[Axios] Skipping token for auth request:", url);
       }
-    } else {
-      console.log("[Axios] No token found in AsyncStorage");
     }
 
     return config;
@@ -49,25 +44,9 @@ import { router } from "expo-router";
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    if (error.code === "ECONNABORTED") {
-      console.log(
-        "[Axios] Request timeout:",
-        error.config?.url,
-        " timeout=",
-        error.config?.timeout
-      );
-    } else {
-      console.log(
-        "[Axios] Network / Response error:",
-        error.message,
-        " url=",
-        error.config?.url
-      );
-      if (error.response && error.response.status === 401) {
-        console.log("Token expired or unauthorized, clearing token and redirecting to login...");
-        await AsyncStorage.removeItem("accessToken");
-        router.replace("/login");
-      }
+    if (error.response?.status === 401) {
+      await AsyncStorage.removeItem("accessToken");
+      router.replace("/login");
     }
     return Promise.reject(error);
   }

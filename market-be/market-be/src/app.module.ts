@@ -16,8 +16,6 @@ import { FavoritesModule } from './favorites/favorites.module';
 import { InventoryTransactionsModule } from './inventory-transactions/inventory-transaction.module';
 import { CommonModule } from './common/common.module';
 
-console.log('MONGO_URI:', process.env.MONGO_URI);
-
 @Module({
   imports: [
     ConfigModule.forRoot({

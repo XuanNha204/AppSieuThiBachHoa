@@ -1,5 +1,5 @@
 // screens/account/address-edit.tsx
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import {
     getAddressList,
     getSelectedAddress,
@@ -55,7 +55,7 @@ export default function AddressEdit() {
       Accept: "application/json",
       "Accept-Language": "vi",
       // @ts-ignore
-      "User-Agent": "ChoNhaMinhApp/1.0",
+      "User-Agent": "XuanNhaXanhApp/1.0",
     };
   }, []);
 
@@ -210,11 +210,11 @@ export default function AddressEdit() {
     <SafeAreaView style={{ flex: 1, backgroundColor: Colors.Background }}>
       <View style={{ flex: 1, padding: Sizes.md }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-          <Text style={{ fontSize: Sizes.wpx(18), fontWeight: "800" }}>
+          <Text style={{ fontSize: Sizes.wpx(20), fontFamily: Typography.heading, color: Colors.Text }}>
             {mode === "edit" ? "Sửa địa chỉ" : "Thêm địa chỉ"}
           </Text>
           <TouchableOpacity onPress={() => router.back()}>
-            <Text style={{ color: "#2D7FF9", fontWeight: "600" }}>Đóng</Text>
+            <Text style={{ color: Colors.Primary, fontFamily: Typography.semibold }}>Đóng</Text>
           </TouchableOpacity>
         </View>
 
@@ -229,10 +229,10 @@ export default function AddressEdit() {
           style={{
             borderWidth: 1,
             borderColor: "#ddd",
-            borderRadius: Sizes.xs,
+            borderRadius: Radius.md,
             paddingHorizontal: Sizes.sm,
             paddingVertical: Sizes.sm,
-            backgroundColor: "#fff",
+            backgroundColor: Colors.Surface,
             marginBottom: Sizes.md,
           }}
         />
@@ -246,10 +246,10 @@ export default function AddressEdit() {
           style={{
             borderWidth: 1,
             borderColor: "#ddd",
-            borderRadius: Sizes.xs,
+            borderRadius: Radius.md,
             paddingHorizontal: Sizes.sm,
             paddingVertical: Sizes.sm,
-            backgroundColor: "#fff",
+            backgroundColor: Colors.Surface,
             minHeight: 70,
             textAlignVertical: "top",
           }}
@@ -259,10 +259,10 @@ export default function AddressEdit() {
         {(loadingSuggest || suggestions.length > 0) && (
           <View
             style={{
-              backgroundColor: "#fff",
+              backgroundColor: Colors.Surface,
               borderWidth: 1,
               borderColor: "#eee",
-              borderRadius: Sizes.xs,
+              borderRadius: Radius.md,
               marginTop: Sizes.sm,
               overflow: "hidden",
             }}
@@ -270,7 +270,7 @@ export default function AddressEdit() {
             {loadingSuggest ? (
               <View style={{ padding: Sizes.sm, flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <ActivityIndicator />
-                <Text style={{ color: "#666" }}>Đang gợi ý địa chỉ...</Text>
+                <Text style={{ color: Colors.TextMuted }}>Đang gợi ý địa chỉ...</Text>
               </View>
             ) : (
               <FlatList
@@ -287,7 +287,7 @@ export default function AddressEdit() {
                       borderBottomColor: "#f2f2f2",
                     }}
                   >
-                    <Text style={{ fontSize: Sizes.wpx(14), color: "#111" }}>
+                    <Text style={{ fontSize: Sizes.wpx(14), color: Colors.Text, fontFamily: Typography.body }}>
                       {item.display_name}
                     </Text>
                   </TouchableOpacity>
@@ -302,8 +302,8 @@ export default function AddressEdit() {
           disabled={loadingGPS}
           style={{
             marginTop: Sizes.md,
-            backgroundColor: "#fff",
-            borderRadius: Sizes.xs,
+            backgroundColor: Colors.Surface,
+            borderRadius: Radius.md,
             paddingVertical: Sizes.sm,
             alignItems: "center",
             borderWidth: 1,
@@ -326,7 +326,7 @@ export default function AddressEdit() {
         </TouchableOpacity>
 
         {(lat != null && lon != null) && (
-          <Text style={{ marginTop: Sizes.sm, color: "#777" }}>
+          <Text style={{ marginTop: Sizes.sm, color: Colors.TextMuted, fontFamily: Typography.body }}>
             Tọa độ: {lat.toFixed(6)}, {lon.toFixed(6)}
           </Text>
         )}
@@ -338,11 +338,13 @@ export default function AddressEdit() {
           style={{
             backgroundColor: Colors.Primary,
             paddingVertical: Sizes.sm,
-            borderRadius: Sizes.xs,
+            minHeight: 52,
+            borderRadius: Radius.md,
+            ...Shadows.soft,
             alignItems: "center",
           }}
         >
-          <Text style={{ color: "#fff", fontWeight: "800", fontSize: Sizes.wpx(16) }}>
+          <Text style={{ color: Colors.OnPrimary, fontFamily: Typography.bold, fontSize: Sizes.wpx(16) }}>
             Lưu địa chỉ
           </Text>
         </TouchableOpacity>

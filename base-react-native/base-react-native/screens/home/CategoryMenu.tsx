@@ -1,5 +1,5 @@
 import { Icon } from "@/elements";
-import { Colors, SCREEN_WIDTH, Sizes } from "@/utils";
+import { Colors, Radius, SCREEN_WIDTH, Sizes, Typography } from "@/utils";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
 import { CATEGORIES, getCategoryLabel } from "@/constants/category";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -92,11 +92,13 @@ export function CategoryMenu() {
   useLayoutEffect(() => {
     navigation.setOptions({
       title: "Danh mục sản phẩm",
-      headerStyle: { backgroundColor: Colors.Primary },
-      headerTintColor: Colors.Background,
+      headerStyle: { backgroundColor: Colors.Surface },
+      headerTintColor: Colors.Primary,
+      headerShadowVisible: false,
       headerTitleStyle: {
         fontSize: Sizes.md,
-        fontWeight: "600",
+        fontFamily: Typography.heading,
+        color: Colors.Text,
       },
     });
   }, [navigation]);
@@ -198,6 +200,8 @@ export function CategoryMenu() {
               const isActive = cat.value === selectedKey;
               return (
                 <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={`Danh mục ${cat.label}`}
                   key={cat.value}
                   style={[styles.leftItem, isActive && styles.leftItemActive]}
                   onPress={() => handleSelectCategory(cat.value)}
@@ -301,36 +305,38 @@ const styles = StyleSheet.create({
   },
   leftColumn: {
     width: LEFT_WIDTH,
-    backgroundColor: "#f5f5f7",
+    backgroundColor: Colors.SurfaceMuted,
     borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: Colors.Border ?? "#ddd",
+    borderRightColor: Colors.Border,
   },
   leftScrollContent: {
     paddingVertical: Sizes.xs,
     paddingHorizontal: Sizes["2xs"],
+    gap: 4,
   },
   leftItem: {
-    height: 60,
-    minHeight: 60,
+    minHeight: 58,
     paddingHorizontal: Sizes["2xs"],
     paddingVertical: Sizes.xs,
     justifyContent: "center",
     alignItems: "center",
   },
   leftItemActive: {
-    backgroundColor: Colors.Background,
-    borderLeftWidth: 3,
-    borderLeftColor: Colors.Primary,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.md,
+    borderLeftWidth: 4,
+    borderLeftColor: Colors.Accent,
   },
   leftItemText: {
     fontSize: Sizes.sm,
     lineHeight: Sizes.sm + 4,
-    color: "#666",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     textAlign: "center",
   },
   leftItemTextActive: {
     color: Colors.Primary,
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
   },
   rightColumn: {
     flex: 1,
@@ -339,25 +345,27 @@ const styles = StyleSheet.create({
   sectionHeader: {
     paddingHorizontal: Sizes.sm,
     paddingVertical: Sizes.xs,
-    backgroundColor: "#f8f9fb",
+    backgroundColor: Colors.Background,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
   sectionHeaderActive: {
-    backgroundColor: "#e7f1ff",
+    backgroundColor: Colors.PrimarySoft,
+    borderRadius: Radius.md,
   },
   sectionHeaderText: {
     fontSize: Sizes.sm,
-    fontWeight: "500",
-    color: Colors.Secondary ?? "#555",
+    fontFamily: Typography.heading,
+    color: Colors.Text,
   },
   sectionHeaderTextActive: {
     color: Colors.Primary,
   },
   emptyText: {
     fontSize: Sizes.sm,
-    color: "#9E9E9E",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     fontStyle: "italic",
   },
   productRow: {

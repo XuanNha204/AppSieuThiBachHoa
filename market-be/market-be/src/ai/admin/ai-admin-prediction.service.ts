@@ -1,17 +1,17 @@
 /**
  * AI Admin Prediction Service
- * Full analytics engine + LM Studio AI analysis.
+ * Full analytics engine + NVIDIA NIM AI analysis.
  *
  * Architecture:
  * 1. Compute all analytics from MongoDB (real data, no faking)
  * 2. Build structured JSON context
- * 3. Send to LM Studio for AI analysis + strategy
+ * 3. Send to the NVIDIA NIM model pool for AI analysis + strategy
  * 4. Return structured prediction (always works, AI is optional)
  */
 
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Product, ProductDocument } from '../../schemas/product.schema';
 import { Order, OrderDocument } from '../../schemas/order.schema';
 import { User, UserDocument } from '../../schemas/user.schema';
@@ -360,7 +360,7 @@ export class AIAdminPredictionService {
   private buildRecommendedActions(
     sf: ReturnType<ForecastEngineService['runForecast']>,
     categories: CategoryAnalytics,
-    products: ProductAnalytics,
+    _products: ProductAnalytics,
   ): Array<{ priority: 'high' | 'medium' | 'low'; action: string; reason: string }> {
     const actions: Array<{ priority: 'high' | 'medium' | 'low'; action: string; reason: string }> = [];
 
@@ -744,8 +744,6 @@ export class AIAdminPredictionService {
     const sf = forecast.smartForecast;
     const peakHourLabels = customers.peakHours.slice(0, 3).map((h) => `${h.hour}:00 (${h.count} đơn)`).join(', ');
     const hotCatLabels = forecast.hotCategories.map((c) => `${c.category} (tin cậy: ${c.confidence}%)`).join(', ');
-    const riskLabels = forecast.riskProducts.map((p) => `${p.name} - ${p.risk}`).join(', ');
-
     return `
 === BÁO CÁO KINH DOANH TUẦN NÀY ===
 
@@ -901,7 +899,7 @@ Hãy phân tích dữ liệu trên và đưa ra:
     forecast: ForecastData,
     categories: CategoryAnalytics,
     products: ProductAnalytics,
-    orders: OrderAnalytics,
+    _orders: OrderAnalytics,
   ): Omit<AIPredictionResult, 'forecast' | 'rawAILog'> {
     const insights: AIPredictionResult['businessInsights'] = [];
     const sf = forecast.smartForecast;

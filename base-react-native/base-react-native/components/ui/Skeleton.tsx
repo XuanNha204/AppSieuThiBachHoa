@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
-import { Animated, StyleSheet, View, ViewStyle } from "react-native";
+import { Animated, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
 import { Colors, Sizes } from "@/utils";
 
 interface SkeletonProps {
-  width?: number | string;
-  height?: number | string;
+  width?: ViewStyle["width"];
+  height?: ViewStyle["height"];
   borderRadius?: number;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function Skeleton({
@@ -215,7 +215,7 @@ export function ChatMessageSkeleton(): React.JSX.Element {
 
 const styles = StyleSheet.create({
   // Generic
-  homeSkeleton: { flex: 1, backgroundColor: "#F5F5F5" },
+  homeSkeleton: { flex: 1, backgroundColor: Colors.Background },
   bannerContainer: { paddingHorizontal: Sizes.md, paddingTop: Sizes.sm },
   bannerDots: { flexDirection: "row", justifyContent: "center", marginTop: 8 },
   section: { marginTop: Sizes.lg },
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
   // Product Card
   card: {
     width: "48%",
-    backgroundColor: "#fff",
+    backgroundColor: Colors.Surface,
     borderRadius: Sizes.sm,
     overflow: "hidden",
     marginBottom: Sizes.sm,
@@ -235,7 +235,7 @@ const styles = StyleSheet.create({
 
   // Order
   orderCard: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.Surface,
     borderRadius: Sizes.sm,
     padding: Sizes.md,
     marginBottom: Sizes.sm,
@@ -245,13 +245,13 @@ const styles = StyleSheet.create({
   orderList: { paddingHorizontal: Sizes.md, paddingTop: Sizes.sm },
 
   // Cart
-  cartItem: { flexDirection: "row", padding: Sizes.sm, backgroundColor: "#fff", borderRadius: Sizes.sm, marginBottom: Sizes.sm },
+  cartItem: { flexDirection: "row", padding: Sizes.sm, backgroundColor: Colors.Surface, borderRadius: Sizes.sm, marginBottom: Sizes.sm },
   cartItemContent: { flex: 1, marginLeft: Sizes.sm },
   cartItemRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
 
   // Checkout
   checkoutSkeleton: { padding: Sizes.md },
-  checkoutDivider: { height: 1, backgroundColor: "#EEE", marginVertical: Sizes.md },
+  checkoutDivider: { height: 1, backgroundColor: Colors.Border, marginVertical: Sizes.md },
 
   // Chat
   chatMessage: { flexDirection: "row", alignItems: "flex-start", padding: Sizes.md },

@@ -36,6 +36,7 @@ interface FormErrors {
   stock?: string;
   unit?: string;
   category?: string;
+  images?: string;
 }
 
 function validateForm(data: Omit<Product, "_id">): FormErrors {

@@ -1,7 +1,7 @@
 /**
  * AI Admin Cache Service
  * In-memory TTL cache for AI responses.
- * Reduces LM Studio API calls and improves response time.
+ * Reduces NVIDIA NIM API calls and improves response time.
  */
 
 import { Injectable } from '@nestjs/common';

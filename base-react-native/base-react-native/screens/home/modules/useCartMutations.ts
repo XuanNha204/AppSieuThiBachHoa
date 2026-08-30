@@ -56,10 +56,30 @@ export function useCartMutations() {
     onSettled: invalidateAll,
   });
 
+  const clearCart = useMutation({
+    mutationFn: REQUEST_API.clearCart,
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ["APP", "CARTS"] });
+      const previousCart = queryClient.getQueryData<any>(["APP", "CARTS"]);
+
+      queryClient.setQueryData<any>(["APP", "CARTS"], (old: any) =>
+        old ? { ...old, items: [] } : old
+      );
+
+      return { previousCart };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousCart) {
+        queryClient.setQueryData(["APP", "CARTS"], context.previousCart);
+      }
+    },
+    onSettled: invalidateAll,
+  });
+
   const checkout = useMutation({
     mutationFn: (payload: any) => REQUEST_API.checkout(payload),
     onSuccess: invalidateAll,
   });
 
-  return { updateQty, removeItem, checkout };
+  return { updateQty, removeItem, clearCart, checkout };
 }

@@ -9,6 +9,7 @@
 **/.expo/
 **/*.tsbuildinfo
 **/build/
+.simutil/
 
 # IDEs & Editors
 .idea/
@@ -33,12 +34,23 @@ pnpm-debug.log*
 
 # Environment & Credentials (CRITICAL: Do not upload secrets)
 **/.env
+**/.env.*
+.env
+.env.*
+*.env
 **/.env.local
 **/.env.development.local
 **/.env.test.local
 **/.env.production.local
 **/.env.*.local
+!.env.example
+!**/.env.example
+
+# Markdown Documentation Files (Do not commit .md files per instruction)
+*.md
+**/*.md
 
 # Uploads / Media files
 **/uploads/*
 !**/uploads/.gitkeep
+

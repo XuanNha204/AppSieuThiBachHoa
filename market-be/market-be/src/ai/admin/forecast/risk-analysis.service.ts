@@ -94,7 +94,7 @@ export class RiskAnalysisService {
     products: ProductAnalytics,
     orders: OrderAnalytics,
     weekRevenue: number,
-    avgDailyRevenue: number,
+    _avgDailyRevenue: number,
   ): RiskAnalysisResult {
     const log = (msg: string) => this.logger.log(`[RISK_ANALYSIS] ${msg}`);
 
@@ -289,7 +289,7 @@ export class RiskAnalysisService {
     products: ProductAnalytics,
     orders: OrderAnalytics,
     inventoryRiskScore: number,
-    weekRevenue: number,
+    _weekRevenue: number,
   ): number {
     let score = 0;
 
@@ -318,7 +318,7 @@ export class RiskAnalysisService {
    */
   private findPromotionCandidates(
     productRisks: ProductRisk[],
-    products: ProductAnalytics,
+    _products: ProductAnalytics,
   ): Array<{
     productId: string;
     name: string;

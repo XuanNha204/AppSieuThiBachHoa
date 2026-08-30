@@ -36,7 +36,6 @@ export class UsersController {
   @Get('profile')
   async getProfile(@Req() req) {
     const userId = this.getUserId(req);
-    console.log('getProfile userId =', userId);
     return this.usersService.getProfile(userId);
   }
 
@@ -112,7 +111,6 @@ export class UsersController {
   @Patch('orders/:id/cancel')
   cancelOrder(@Req() req, @Param('id') id: string) {
     const userId = this.getUserId(req);
-    console.log('Cancelling order:', id, 'for user:', userId);
     return this.usersService.cancelOrder(userId, id);
   }
 

@@ -52,21 +52,9 @@ export class AuthService {
 
   // ✅ Đăng nhập
   async login(loginDto: LoginDto) {
-    console.log(
-      '[AuthService] Login attempt - email:',
-      loginDto.email,
-      'password length:',
-      loginDto.password?.length,
-    );
-
     const user = await this.usersService.findByEmail(loginDto.email);
-    console.log(
-      '[AuthService] User found:',
-      user ? `Yes (${user.email})` : 'No',
-    );
 
     if (!user) {
-      console.log('[AuthService] Login failed: User not found');
       throw new UnauthorizedException('Sai email hoặc mật khẩu');
     }
 
@@ -74,10 +62,7 @@ export class AuthService {
       loginDto.password,
       user.password,
     );
-    console.log('[AuthService] Password valid:', isPasswordValid);
-
     if (!isPasswordValid) {
-      console.log('[AuthService] Login failed: Invalid password');
       throw new UnauthorizedException('Sai email hoặc mật khẩu');
     }
 
@@ -182,12 +167,13 @@ export class AuthService {
 
   // ✅ Gửi email bằng Gmail – dùng mail hệ thống để GỬI
   private async sendPasswordEmail(email: string, password: string) {
-    const mailUser = process.env.MAIL_USER;
+    // MAIL_USER can be configured separately; otherwise reuse the Gmail admin account.
+    const mailUser = process.env.MAIL_USER || process.env.ADMIN_EMAIL;
     const mailPass = process.env.MAIL_PASS;
 
     if (!mailUser || !mailPass) {
       throw new Error(
-        'Server chưa cấu hình MAIL_USER / MAIL_PASS để gửi email',
+        'Server chưa cấu hình MAIL_USER (hoặc ADMIN_EMAIL) / MAIL_PASS để gửi email',
       );
     }
 
@@ -200,16 +186,16 @@ export class AuthService {
     });
 
     await transporter.sendMail({
-      from: `"Chợ nhà mình" <${mailUser}>`,
+      from: `"XuanNha Xanh" <${mailUser}>`,
       to: email,
-      subject: 'Chợ nhà mình - Mật khẩu mới',
+      subject: 'XuanNha Xanh - Mật khẩu mới',
       html: `
         <h3>Xin chào,</h3>
-        <p>Hệ thống <b>Chợ nhà mình</b> đã tạo mật khẩu mới cho tài khoản của bạn:</p>
+        <p>Hệ thống <b>XuanNha Xanh</b> đã tạo mật khẩu mới cho tài khoản của bạn:</p>
         <h2 style="color:#e53935">${password}</h2>
         <p>Vui lòng đăng nhập và đổi lại mật khẩu ngay sau khi đăng nhập.</p>
         <br/>
-        <p>Trân trọng,<br/><b>Đội ngũ Chợ nhà mình</b></p>
+        <p>Trân trọng,<br/><b>Đội ngũ XuanNha Xanh</b></p>
       `,
     });
   }

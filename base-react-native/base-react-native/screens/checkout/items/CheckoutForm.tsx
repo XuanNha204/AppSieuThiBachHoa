@@ -1,5 +1,5 @@
 import { Input } from "@/elements";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { getSelectedAddress } from "@/utils/address-storage";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
@@ -65,6 +65,8 @@ export function CheckoutForm() {
 
         <TouchableOpacity
           style={styles.addressButton}
+          accessibilityRole="button"
+          accessibilityLabel="Chọn địa chỉ giao hàng"
           onPress={() => {
             router.push("/account-address");
 
@@ -103,48 +105,53 @@ export function CheckoutForm() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.Background,
-    padding: Sizes.sm,
-    borderRadius: Sizes.xs,
+    backgroundColor: Colors.Surface,
+    padding: Sizes.md,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
     gap: Sizes.sm,
+    ...Shadows.soft,
   },
   field: {
     gap: Sizes.xs / 2,
   },
   label: {
     fontSize: 14,
-    fontWeight: "500",
+    fontFamily: Typography.semibold,
   },
   required: {
-    color: "#e53935",
+    color: Colors.Error,
   },
   addressButton: {
     borderWidth: 1,
-    borderColor: "#dddddd",
-    borderRadius: Sizes.xs,
+    borderColor: Colors.Border,
+    borderRadius: Radius.md,
     paddingHorizontal: Sizes.sm,
     paddingVertical: Sizes.sm,
-    backgroundColor: "#ffffff",
-    minHeight: 44,
+    backgroundColor: Colors.Surface,
+    minHeight: 52,
     justifyContent: "space-between",
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
-  chevron: { color: "#999", fontSize: 18 },
+  chevron: { color: Colors.Primary, fontSize: 22 },
   addressText: {
     flex: 1,
     fontSize: 14,
-    color: "#111111",
+    color: Colors.Text,
+    fontFamily: Typography.body,
   },
   addressPlaceholderText: {
     flex: 1,
     fontSize: 14,
-    color: "#9e9e9e",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
   },
   errorText: {
     marginTop: 4,
     fontSize: 12,
-    color: "#e53935",
+    color: Colors.Error,
   },
 });

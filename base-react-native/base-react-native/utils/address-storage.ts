@@ -11,8 +11,8 @@ export type TUserAddress = {
   updatedAt: number;
 };
 
-const ADDR_LIST_KEY = "chonhaminh_addresses";
-const SELECTED_ADDR_KEY = "chonhaminh_selected_address_id";
+const ADDR_LIST_KEY = "xuannhaxanh_addresses";
+const SELECTED_ADDR_KEY = "xuannhaxanh_selected_address_id";
 
 function now() {
   return Date.now();

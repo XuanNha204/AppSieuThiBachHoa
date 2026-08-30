@@ -95,7 +95,7 @@ function AIStatusBar({ modelInfo, onRefresh }: { modelInfo: AIModelInfo; onRefre
           : "bg-red-50 border-red-200 text-red-700"
       }`}>
         {modelInfo.available ? <Wifi className="size-3" /> : <WifiOff className="size-3" />}
-        <span>{modelInfo.available ? "LM Studio Online" : "LM Studio Offline"}</span>
+        <span>{modelInfo.available ? "NVIDIA NIM Online" : "NVIDIA NIM Offline"}</span>
       </div>
 
       {modelInfo.model && (
@@ -365,14 +365,14 @@ export default function AIChatbotPage() {
   const fetchAIStatus = useCallback(async () => {
     try {
       const token = JSON.parse(localStorage.getItem("admin_user") || "{}").token || "";
-      const data = await apiClient.get<any>("/ai-admin/lm-studio-status", {
+      const data = await apiClient.get<any>("/ai-admin/ai-status", {
         headers: { Authorization: `Bearer ${token}` },
       });
       setModelInfo((prev) => ({
         ...prev,
-        available: data?.lmStudio?.available ?? false,
-        model: data?.lmStudio?.model ?? "",
-        latencyMs: data?.lmStudio?.latencyMs ?? 0,
+        available: data?.ai?.available ?? false,
+        model: data?.ai?.model ?? "",
+        latencyMs: data?.ai?.latencyMs ?? 0,
       }));
     } catch {
       setModelInfo((prev) => ({ ...prev, available: false }));

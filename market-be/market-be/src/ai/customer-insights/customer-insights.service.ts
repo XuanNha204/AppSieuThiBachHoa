@@ -11,16 +11,10 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model, Types } from 'mongoose';
+import { Model } from 'mongoose';
 import { Order, OrderDocument } from '../../schemas/order.schema';
 import { User, UserDocument } from '../../schemas/user.schema';
 import { isRevenueOrder } from '../../common/utils/order.utils';
-import type {
-  RevenueAnalytics,
-  OrderAnalytics,
-  ProductAnalytics,
-  CustomerAnalytics,
-} from '../admin/ai-admin-prediction.service';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -87,7 +81,6 @@ export class CustomerInsightsService {
     users?: LeanUser[],
   ): Promise<CustomerInsight[]> {
     const now = new Date();
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
     const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
 
     // Fetch data if not provided
@@ -423,7 +416,7 @@ ${this.generateRetentionActions(insights)}
     churnRiskScore: number,
     totalOrders: number,
     avgOrderValue: number,
-    daysSinceLastOrder: number,
+    _daysSinceLastOrder: number,
   ): string[] {
     const actions: string[] = [];
 

@@ -1,4 +1,4 @@
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
@@ -181,15 +181,19 @@ export function Checkout() {
           }}
         >
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Đặt đơn"
             onPress={form.handleSubmit(onSubmit)}
             style={{
-              backgroundColor: Colors.Primary,
+              backgroundColor: Colors.Secondary,
               alignItems: "center",
-              paddingVertical: Sizes.sm,
-              borderRadius: Sizes.xs,
+              justifyContent: "center",
+              minHeight: 52,
+              borderRadius: Radius.md,
+              ...Shadows.soft,
             }}
           >
-            <Text style={{ color: Colors.Background, fontSize: Sizes.md }}>
+            <Text style={{ color: Colors.OnPrimary, fontSize: Sizes.md, fontFamily: Typography.semibold }}>
               Đặt đơn
             </Text>
           </TouchableOpacity>
@@ -200,5 +204,5 @@ export function Checkout() {
 }
 
 const styles = StyleSheet.create({
-  container: { padding: Sizes.sm },
+  container: { padding: Sizes.sm, backgroundColor: Colors.Background },
 });

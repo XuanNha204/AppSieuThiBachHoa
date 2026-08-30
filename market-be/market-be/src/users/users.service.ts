@@ -630,22 +630,15 @@ export class UsersService {
   }
 
   async cancelOrder(userId: string, orderId: string) {
-    console.log('[cancelOrder] Input:', { userId, orderId });
-
     const order = await this.orderModel.findOne({
       _id: new Types.ObjectId(orderId),
       userId: new Types.ObjectId(userId),
     });
 
     if (!order) {
-      console.log('[cancelOrder] Order not found for criteria:', {
-        orderId,
-        userId,
-      });
       throw new NotFoundException('Order not found or you are not the owner');
     }
 
-    console.log('[cancelOrder] Found order status:', order.status);
     const status = String(order.status).toLowerCase();
     if (status !== 'pending') {
       throw new BadRequestException(

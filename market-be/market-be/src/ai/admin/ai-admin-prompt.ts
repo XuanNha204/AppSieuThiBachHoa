@@ -47,7 +47,7 @@ export const PROMPTS = {
    * Generate AI insights for the admin dashboard.
    */
   dashboardInsights: (ctx: IAnalyticsContext) => `
-Bạn là chuyên gia phân tích kinh doanh bách hóa cho hệ thống "Chợ Nhà Mình".
+Bạn là chuyên gia phân tích kinh doanh bách hóa cho hệ thống "XuanNha Xanh".
 Dựa trên dữ liệu sau, hãy tạo 4-6 insight ngắn gọn bằng tiếng Việt có dấu.
 
 Dữ liệu:
@@ -80,7 +80,7 @@ Format trả lời (mỗi dòng là 1 insight):
    * Generate product description, keywords, and suggestions.
    */
   productAssistant: (product: IProductContext) => `
-Bạn là chuyên gia marketing bách hóa cho cửa hàng "Chợ Nhà Mình".
+Bạn là chuyên gia marketing bách hóa cho cửa hàng "XuanNha Xanh".
 Dựa trên thông tin sản phẩm sau, hãy tạo nội dung marketing.
 
 Sản phẩm: ${product.name}
@@ -108,7 +108,7 @@ Format trả lời (JSON):
    * Inventory analysis and restock recommendations.
    */
   inventoryAnalysis: (ctx: IInventoryContext) => `
-Bạn là chuyên gia quản lý kho bách hóa cho "Chợ Nhà Mình".
+Bạn là chuyên gia quản lý kho bách hóa cho "XuanNha Xanh".
 Phân tích dữ liệu kho và đưa ra khuyến nghị.
 
 Dữ liệu kho:
@@ -136,7 +136,7 @@ GIẢM_GIÁ|[tên sản phẩm]|[lý do]|[đề xuất giảm %]
    * Admin chatbot for business queries.
    */
   adminChat: (question: string, dataContext: string) => `
-Bạn là trợ lý AI quản lý cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là trợ lý AI quản lý cửa hàng bách hóa "XuanNha Xanh".
 Trả lời câu hỏi của admin dựa trên dữ liệu cửa hàng.
 
 Câu hỏi: ${question}
@@ -157,7 +157,7 @@ YÊU CẦU:
    * Sales prediction for next week.
    */
   salesPrediction: (ctx: IAnalyticsContext) => `
-Bạn là chuyên gia dự báo kinh doanh cho cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là chuyên gia dự báo kinh doanh cho cửa hàng bách hóa "XuanNha Xanh".
 Dựa trên dữ liệu lịch sử, hãy dự đoán và đề xuất.
 
 Dữ liệu lịch sử:
@@ -184,7 +184,7 @@ KHUYẾN_MÃI|[đề xuất]|[lý do]
    * Smart notification content generation.
    */
   notificationContent: (notificationType: string, data: string) => `
-Bạn là chuyên gia marketing cho cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là chuyên gia marketing cho cửa hàng bách hóa "XuanNha Xanh".
 Tạo nội dung thông báo cho admin.
 
 Loại thông báo: ${notificationType}
@@ -207,7 +207,7 @@ HÀNH_ĐỘNG|[hành động admin nên làm]
    * Customer insight generation.
    */
   customerInsight: (orderData: string) => `
-Bạn là chuyên gia phân tích hành vi khách hàng cho "Chợ Nhà Mình".
+Bạn là chuyên gia phân tích hành vi khách hàng cho "XuanNha Xanh".
 Phân tích dữ liệu đơn hàng để đưa ra insights.
 
 Dữ liệu đơn hàng:

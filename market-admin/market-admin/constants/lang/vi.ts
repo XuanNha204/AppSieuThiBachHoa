@@ -1,6 +1,6 @@
 export const vi = {
   common: {
-    appName: "Chợ Nhà Mình",
+    appName: "XuanNha Xanh",
     adminPanel: "Bảng Quản Trị",
     management: "Quản lý",
     loading: "Đang tải...",

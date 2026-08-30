@@ -1,6 +1,6 @@
  // screens/checkout/items/CheckoutPromotion.tsx
 import { Icon } from "@/elements";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { TPromotion } from "@/utils/api/request";
 import { formatVND } from "@/utils/helpers";
 import {
@@ -276,9 +276,10 @@ export function CheckoutPromotion() {
 
 const styles = StyleSheet.create({
   btnOpen: {
-    backgroundColor: Colors.Background,
+    backgroundColor: Colors.Surface,
     padding: Sizes.md,
-    borderRadius: Sizes.sm,
+    borderRadius: Radius.lg,
+    ...Shadows.soft,
     flexDirection: "row",
     alignItems: "center",
     gap: Sizes.sm,
@@ -291,22 +292,19 @@ const styles = StyleSheet.create({
   },
   headerText: {
     fontSize: Sizes.md,
-    fontWeight: "600",
+    fontFamily: Typography.heading,
   },
   card: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.Background,
-    borderRadius: Sizes.lg,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.lg,
     marginHorizontal: Sizes.sm,
     marginBottom: Sizes.sm,
     borderWidth: 1,
     borderColor: Colors.Border,
     padding: Sizes.sm,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 2,
+    ...Shadows.soft,
   },
   cardSelected: {
     borderColor: Colors.Primary,
@@ -315,14 +313,14 @@ const styles = StyleSheet.create({
   left: {
     width: 80,
     height: 80,
-    borderRadius: Sizes.md,
+    borderRadius: Radius.md,
     backgroundColor: Colors.Primary,
     alignItems: "center",
     justifyContent: "center",
   },
   discountText: {
-    color: Colors.Background,
-    fontWeight: "700",
+    color: Colors.OnPrimary,
+    fontFamily: Typography.bold,
     fontSize: Sizes.md,
   },
   right: {
@@ -330,11 +328,11 @@ const styles = StyleSheet.create({
     marginHorizontal: Sizes.sm,
     gap: 3,
   },
-  code: { fontWeight: "600", fontSize: Sizes.sm },
+  code: { fontFamily: Typography.semibold, fontSize: Sizes.sm, color: Colors.Text },
   tag: {
     borderColor: Colors.Primary,
     borderWidth: 1,
-    borderRadius: 4,
+    borderRadius: Radius.sm,
     paddingHorizontal: 4,
     paddingVertical: 2,
     alignSelf: "flex-start",
@@ -357,8 +355,8 @@ const styles = StyleSheet.create({
   expired: { fontSize: Sizes.xs, flex: 1 },
   conditionLink: {
     fontSize: Sizes.xs,
-    color: "#1e88e5", // xanh nước
-    fontWeight: "500",
+    color: Colors.Primary,
+    fontFamily: Typography.medium,
   },
   warnText: { fontSize: Sizes.xs, color: Colors.Warning },
   expiredText: { fontSize: Sizes.xs, color: Colors.Placeholder_input },
@@ -371,7 +369,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   sectionLabel: {
-    fontWeight: "500",
+    fontFamily: Typography.medium,
     marginLeft: Sizes.sm,
     marginTop: Sizes.sm,
   },

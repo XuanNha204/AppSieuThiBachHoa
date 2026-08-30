@@ -112,8 +112,6 @@ export class AIAdminAnalyticsService {
     const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
     const startOfWeek = this.getStartOfWeek(now);
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-
     // Fetch ALL orders in the month (same as dashboard - no status filter)
     const [allMonthOrders, products, users] = await Promise.all([
       this.orderModel.find({ createdAt: { $gte: startOfMonth } }).lean<LeanOrder[]>(),

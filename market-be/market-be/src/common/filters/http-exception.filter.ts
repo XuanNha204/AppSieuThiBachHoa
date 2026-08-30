@@ -5,14 +5,16 @@ import {
   ArgumentsHost,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import { Response } from 'express';
 import { ApiResponse } from '../interfaces/api-response.interface';
 
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
+  private readonly logger = new Logger(AllExceptionsFilter.name);
+
   catch(exception: unknown, host: ArgumentsHost) {
-    console.log('🚀 ~ AllExceptionsFilter ~ catch ~ exception:', exception);
     const ctx = host.switchToHttp();
     const res = ctx.getResponse<Response>();
 
@@ -26,6 +28,11 @@ export class AllExceptionsFilter implements ExceptionFilter {
         typeof res === 'string'
           ? res
           : (res as any)?.message || exception.message;
+    } else {
+      this.logger.error(
+        exception instanceof Error ? exception.message : String(exception),
+        exception instanceof Error ? exception.stack : undefined,
+      );
     }
 
     const response: ApiResponse<null> = {

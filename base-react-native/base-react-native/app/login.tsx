@@ -1,8 +1,9 @@
 import { Icon, Input } from "@/elements";
-import { Colors, SCREEN_HEIGHT, Sizes } from "@/utils";
+import { AuthScaffold } from "@/components/auth/AuthScaffold";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { Colors, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Image } from "expo-image";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -11,7 +12,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
 } from "react-native";
 
 export type TLoginForm = { email: string; password: string };
@@ -43,56 +43,11 @@ export default function Login() {
 
   return (
     <FormProvider {...form}>
-      <View style={styles.container}>
-        <Image
-          source={require("../assets/photos/logo.jpg")}
-          style={{ position: "absolute", inset: 0, objectFit: "cover" }}
-        />
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0, 0, 0, 0.3)",
-            alignItems: "center",
-            paddingTop: SCREEN_HEIGHT / 10,
-          }}
-        >
-          <View
-            style={{
-              width: "90%",
-              paddingHorizontal: Sizes.md,
-              paddingVertical: Sizes["2xl"],
-              backgroundColor: Colors.Background,
-              borderRadius: Sizes.lg,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: Sizes.xl,
-                fontWeight: "bold",
-                color: Colors.Secondary,
-                textAlign: "center",
-              }}
-            >
-              Chợ nhà mình xin chào
-            </Text>
-            <Text
-              style={{
-                fontSize: Sizes.lg,
-                fontWeight: "600",
-                color: Colors.Secondary,
-                paddingTop: Sizes["2xs"],
-                paddingBottom: Sizes.xl,
-                textAlign: "center",
-              }}
-            >
-              Đăng nhập
-            </Text>
-
-            <View
-              style={{
-                gap: Sizes.md,
-              }}
-            >
+      <AuthScaffold
+        eyebrow="Chào mừng trở lại"
+        title="Chạm vào nhịp sống xanh"
+        description="Đăng nhập để tiếp tục hành trình mua sắm tươi lành cho gia đình bạn."
+      >
               <Input
                 name="email"
                 rules={{
@@ -102,7 +57,8 @@ export default function Login() {
                   },
                 }}
                 label="Email"
-                placeholder="Email"
+                placeholder="ban@example.com"
+                textInputProps={{ keyboardType: "email-address", autoCapitalize: "none" }}
               />
 
               <Input
@@ -118,42 +74,30 @@ export default function Login() {
                 textInputProps={{ secureTextEntry: !showPass }}
                 renderIconRight={() => {
                   return (
-                    <TouchableOpacity onPress={() => setShowPass(!showPass)}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                      onPress={() => setShowPass(!showPass)}
+                      style={styles.eyeButton}
+                    >
                       <Icon
                         type="feather"
                         name={showPass ? "eye" : "eye-off"}
                         size={Sizes.md}
+                        color={Colors.TextMuted}
                       />
                     </TouchableOpacity>
                   );
                 }}
               />
 
-              <TouchableOpacity
-                onPress={form.handleSubmit(onSubmit)}
-                style={{
-                  backgroundColor: Colors.Secondary,
-                  paddingVertical: Sizes.sm,
-                  borderRadius: Sizes.sm,
-                  alignItems: "center",
-                }}
-              >
-                <Text style={{ fontWeight: "500", color: Colors.Background }}>
-                  Đăng nhập
-                </Text>
-              </TouchableOpacity>
+              <PrimaryButton label="Đăng nhập" onPress={form.handleSubmit(onSubmit)} />
 
-              <Text style={{ textAlign: "center" }}>
+              <Text style={styles.helperText}>
                 Bạn chưa có tài khoản?{" "}
                 <Link
                   href={"/register"}
-                  style={{
-                    fontWeight: "500",
-                    color: Colors.Secondary,
-                    textDecorationStyle: "solid",
-                    textDecorationColor: Colors.Secondary,
-                    textDecorationLine: "underline",
-                  }}
+                  style={styles.link}
                 >
                   Đăng ký
                 </Link>
@@ -161,30 +105,18 @@ export default function Login() {
 
               <Link
                 href={"/forgot-password"}
-                style={{
-                  marginTop: Sizes.sm,
-                  alignSelf: "flex-end",
-                  fontWeight: "500",
-                  color: Colors.Secondary,
-                  textDecorationStyle: "solid",
-                  textDecorationColor: Colors.Secondary,
-                  textDecorationLine: "underline",
-                }}
+                style={[styles.link, styles.forgotLink]}
               >
                 Quên mật khẩu
               </Link>
-            </View>
-          </View>
-        </View>
-      </View>
+      </AuthScaffold>
     </FormProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.Background,
-    position: "relative",
-  },
+  eyeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  helperText: { textAlign: "center", color: Colors.TextMuted, fontFamily: Typography.body, fontSize: 14 },
+  link: { color: Colors.Primary, fontFamily: Typography.semibold, textDecorationLine: "underline" },
+  forgotLink: { alignSelf: "flex-end", paddingVertical: 10 },
 });

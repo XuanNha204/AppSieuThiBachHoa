@@ -7,7 +7,7 @@
  * IMPORTANT: Keep kebab-case only. No snake_case allowed.
  */
 export const CATEGORIES = [
-  { value: "vegetable",      label: "Rau, hoa, quả" },
+  { value: "vegetable",      label: "Rau, Hoa, Quả" },
   { value: "meat",         label: "Thịt" },
   { value: "seafood",      label: "Hải sản" },
   { value: "dry-food",    label: "Đồ khô" },

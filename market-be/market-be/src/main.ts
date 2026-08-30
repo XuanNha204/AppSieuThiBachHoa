@@ -1,13 +1,12 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as bodyParser from 'body-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { join } from 'path';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor';
 import { AllExceptionsFilter } from './common/filters/http-exception.filter';
 import { SeederService } from './seeder/seeder.service';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -19,13 +18,13 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.use(bodyParser.json({ limit: '50mb' }));
-  app.use(bodyParser.urlencoded({ limit: '50mb', extended: true }));
+  app.useBodyParser('json', { limit: '50mb' });
+  app.useBodyParser('urlencoded', { limit: '50mb', extended: true });
 
   // ✅ Swagger
   const config = new DocumentBuilder()
-    .setTitle('Massage Booking API')
-    .setDescription('API documentation for the Massage Booking System')
+    .setTitle('XuanNha Xanh API')
+    .setDescription('API documentation for the XuanNha Xanh commerce system')
     .setVersion('1.0')
     .addBearerAuth()
     .build();
@@ -61,7 +60,7 @@ async function bootstrap() {
   const PORT = process.env.PORT || 5005;
   await app.listen(PORT, '0.0.0.0');
 
-  console.log(`🚀 Server running on http://10.124.55.137:${PORT}`);
+  Logger.log(`Server listening on 0.0.0.0:${PORT}`, 'Bootstrap');
 }
 
 bootstrap();

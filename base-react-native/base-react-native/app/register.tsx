@@ -1,7 +1,8 @@
 import { Icon, Input } from "@/elements";
-import { Colors, SCREEN_HEIGHT, Sizes } from "@/utils";
+import { AuthScaffold } from "@/components/auth/AuthScaffold";
+import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { Colors, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
-import { Image } from "expo-image";
 import { Link, router } from "expo-router";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -10,7 +11,6 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
 } from "react-native";
 
 export type TRegisterForm = { name: string; email: string; password: string };
@@ -31,7 +31,7 @@ export default function Register() {
       if (response) {
         // ✅ ĐĂNG KÝ THÀNH CÔNG
         Alert.alert(
-          "Đăng ký thành công 🎉",
+          "Đăng ký thành công",
           "Tài khoản của bạn đã tạo xong, hãy đăng nhập để tiếp tục.",
           [
             {
@@ -61,56 +61,11 @@ export default function Register() {
 
   return (
     <FormProvider {...form}>
-      <View style={styles.container}>
-        <Image
-          source={require("../assets/photos/logo.jpg")}
-          style={{ position: "absolute", inset: 0, objectFit: "cover" }}
-        />
-        <View
-          style={{
-            flex: 1,
-            backgroundColor: "rgba(0, 0, 0, 0.3)",
-            alignItems: "center",
-            paddingTop: SCREEN_HEIGHT / 10,
-          }}
-        >
-          <View
-            style={{
-              width: "90%",
-              paddingHorizontal: Sizes.md,
-              paddingVertical: Sizes["2xl"],
-              backgroundColor: Colors.Background,
-              borderRadius: Sizes.lg,
-            }}
-          >
-            <Text
-              style={{
-                fontSize: Sizes.xl,
-                fontWeight: "bold",
-                color: Colors.Secondary,
-                textAlign: "center",
-              }}
-            >
-              Chợ nhà mình xin chào
-            </Text>
-            <Text
-              style={{
-                fontSize: Sizes.lg,
-                fontWeight: "600",
-                color: Colors.Secondary,
-                paddingTop: Sizes["2xs"],
-                paddingBottom: Sizes.xl,
-                textAlign: "center",
-              }}
-            >
-              Đăng ký
-            </Text>
-
-            <View
-              style={{
-                gap: Sizes.md,
-              }}
-            >
+      <AuthScaffold
+        eyebrow="Bắt đầu hành trình"
+        title="Một tài khoản, cả khu vườn"
+        description="Tạo tài khoản để lưu món yêu thích, theo dõi đơn hàng và nhận gợi ý phù hợp."
+      >
               <Input
                 name="name"
                 rules={{
@@ -120,7 +75,8 @@ export default function Register() {
                   },
                 }}
                 label="Tên đăng ký"
-                placeholder="Tên đăng ký"
+                placeholder="Tên của bạn"
+                textInputProps={{ autoCapitalize: "words" }}
               />
               <Input
                 name="email"
@@ -131,7 +87,8 @@ export default function Register() {
                   },
                 }}
                 label="Email"
-                placeholder="Email"
+                placeholder="ban@example.com"
+                textInputProps={{ keyboardType: "email-address", autoCapitalize: "none" }}
               />
               <Input
                 name="password"
@@ -146,58 +103,41 @@ export default function Register() {
                 textInputProps={{ secureTextEntry: !showPass }}
                 renderIconRight={() => {
                   return (
-                    <TouchableOpacity onPress={() => setShowPass(!showPass)}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                      onPress={() => setShowPass(!showPass)}
+                      style={styles.eyeButton}
+                    >
                       <Icon
                         type="feather"
                         name={showPass ? "eye" : "eye-off"}
                         size={Sizes.md}
+                        color={Colors.TextMuted}
                       />
                     </TouchableOpacity>
                   );
                 }}
               />
 
-              <TouchableOpacity
-                onPress={form.handleSubmit(onSubmit)}
-                style={{
-                  backgroundColor: Colors.Secondary,
-                  paddingVertical: Sizes.sm,
-                  borderRadius: Sizes.sm,
-                  alignItems: "center",
-                }}
-              >
-                <Text style={{ fontWeight: "500", color: Colors.Background }}>
-                  Đăng ký
-                </Text>
-              </TouchableOpacity>
+              <PrimaryButton label="Tạo tài khoản" onPress={form.handleSubmit(onSubmit)} />
 
-              <Text style={{ textAlign: "center" }}>
+              <Text style={styles.helperText}>
                 Bạn đã có tài khoản?{" "}
                 <Link
                   href={"/login"}
-                  style={{
-                    fontWeight: "500",
-                    color: Colors.Secondary,
-                    textDecorationStyle: "solid",
-                    textDecorationColor: Colors.Secondary,
-                    textDecorationLine: "underline",
-                  }}
+                  style={styles.link}
                 >
                   Đăng nhập
                 </Link>
               </Text>
-            </View>
-          </View>
-        </View>
-      </View>
+      </AuthScaffold>
     </FormProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.Background,
-    position: "relative",
-  },
+  eyeButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  helperText: { textAlign: "center", color: Colors.TextMuted, fontFamily: Typography.body, fontSize: 14 },
+  link: { color: Colors.Primary, fontFamily: Typography.semibold, textDecorationLine: "underline" },
 });

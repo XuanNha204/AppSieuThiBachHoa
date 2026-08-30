@@ -12,9 +12,6 @@ import { Order, OrderDocument } from '../../schemas/order.schema';
 import { User, UserDocument } from '../../schemas/user.schema';
 import {
   RevenueAnalytics,
-  OrderAnalytics,
-  ProductAnalytics,
-  CategoryAnalytics,
 } from '../admin/ai-admin-prediction.service';
 
 // ─── Alert Types & Interfaces ─────────────────────────────────────────────────
@@ -187,7 +184,7 @@ export class AIAlertService {
 
   detectRevenueAlerts(
     revenue: RevenueAnalytics,
-    orders: LeanOrder[],
+    _orders: LeanOrder[],
   ): AIAlert[] {
     const alerts: AIAlert[] = [];
     const now = new Date();

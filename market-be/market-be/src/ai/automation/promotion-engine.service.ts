@@ -47,8 +47,6 @@ export class PromotionEngineService {
     products: ProductAnalytics,
   ): PromotionRecommendation[] {
     const recommendations: PromotionRecommendation[] = [];
-    const now = new Date();
-
     // ── 1. Weekend promotion ────────────────────────────────────────────────
     const weekendRec = this.analyzeWeekendPattern(revenue, orders);
     if (weekendRec) recommendations.push(weekendRec);
@@ -96,7 +94,7 @@ export class PromotionEngineService {
    */
   private analyzeWeekendPattern(
     revenue: RevenueAnalytics,
-    orders: OrderAnalytics,
+    _orders: OrderAnalytics,
   ): PromotionRecommendation | null {
     const { trend7Days } = revenue;
     if (!trend7Days || trend7Days.length < 5) return null;
@@ -213,7 +211,7 @@ export class PromotionEngineService {
    */
   private suggestVouchers(
     revenue: RevenueAnalytics,
-    orders: OrderAnalytics,
+    _orders: OrderAnalytics,
   ): PromotionRecommendation[] {
     const recs: PromotionRecommendation[] = [];
 

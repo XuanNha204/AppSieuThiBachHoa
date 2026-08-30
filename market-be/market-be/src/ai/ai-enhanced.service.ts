@@ -1,6 +1,6 @@
 /**
  * AI Enhanced Service
- * Advanced product enrichment using LM Studio (OpenAI-compatible API).
+ * Advanced product enrichment using the configured AI model pools.
  *
  * Features:
  * - Product metadata generation (synonyms, typos, descriptions, usage)
@@ -10,10 +10,10 @@
  */
 
 import { Injectable, Logger } from '@nestjs/common';
-import { LMStudioProvider } from './providers/lmstudio.provider';
+import { AIGatewayProvider } from './providers/ai-gateway.provider';
 import { EmbeddingService } from './embedding.service';
 import { ProductService } from 'src/admin/product/product.service';
-import { LanguageUtils, MathUtils } from './utils/ai.utils';
+import { MathUtils } from './utils/ai.utils';
 import type { AIChatMessage } from './types/ai.types';
 
 interface ProductMetadata {
@@ -52,9 +52,9 @@ export class AIEnhancedService {
   constructor(
     private productService: ProductService,
     private embeddingService: EmbeddingService,
-    private lmProvider: LMStudioProvider,
+    private aiProvider: AIGatewayProvider,
   ) {
-    this.logger.log('AIEnhancedService initialized with LM Studio');
+    this.logger.log('AIEnhancedService initialized with the AI gateway');
   }
 
   // ─── Metadata Generation ───────────────────────────────────────────────────
@@ -96,7 +96,7 @@ Trả về JSON với định dạng:
         { role: 'user', content: prompt },
       ];
 
-      const response = await this.lmProvider.chat(messages, { temperature: 0.3, maxTokens: 400 });
+      const response = await this.aiProvider.chat(messages, { temperature: 0.3, maxTokens: 400 });
       const jsonMatch = response.match(/\{[\s\S]*\}/);
 
       if (jsonMatch) {
@@ -332,9 +332,9 @@ Trả về JSON với định dạng:
 
   private generateGreetingResponse(): string {
     const greetings = [
-      'Chào bạn! Rất vui được hỗ trợ bạn tại Chợ Nhà Mình 😊',
+      'Chào bạn! Rất vui được hỗ trợ bạn tại XuanNha Xanh 😊',
       'Xin chào! Tôi có thể giúp gì cho bạn hôm nay?',
-      'Chào mừng bạn đến với Chợ Nhà Mình! Tôi sẵn sàng hỗ trợ bạn.',
+      'Chào mừng bạn đến với XuanNha Xanh! Tôi sẵn sàng hỗ trợ bạn.',
     ];
     return greetings[Math.floor(Math.random() * greetings.length)];
   }

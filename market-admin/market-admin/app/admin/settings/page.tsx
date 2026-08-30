@@ -97,7 +97,7 @@ export default function SettingsPage() {
         <CardContent className="space-y-3">
           <div className="flex justify-between items-center py-2 border-b">
             <span className="text-sm text-muted-foreground">Tên ứng dụng</span>
-            <span className="text-sm font-semibold">Chợ Nhà Mình</span>
+            <span className="text-sm font-semibold">XuanNha Xanh</span>
           </div>
           <div className="flex justify-between items-center py-2 border-b">
             <span className="text-sm text-muted-foreground">Phiên bản</span>

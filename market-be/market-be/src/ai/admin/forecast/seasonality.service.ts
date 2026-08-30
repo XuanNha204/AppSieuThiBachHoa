@@ -220,7 +220,7 @@ export class SeasonalityService {
   private projectNext7Days(
     patterns: DayOfWeekPattern[],
     baseAvg: number,
-    startDow: number,
+    _startDow: number,
   ): Array<{ date: string; dayName: string; multiplier: number; projectedRevenue: number }> {
     const result = [];
     const now = new Date();

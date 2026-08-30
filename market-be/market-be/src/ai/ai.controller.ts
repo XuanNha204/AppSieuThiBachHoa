@@ -1,4 +1,6 @@
-import { Controller, Post, Body, Get } from '@nestjs/common';
+import { Controller, Post, Body, Get, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth } from '@nestjs/swagger';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AIService } from './ai.service';
 import { ChatDto } from './chat.dto';
 
@@ -6,13 +8,12 @@ import { ChatDto } from './chat.dto';
 export class AIController {
   constructor(private readonly ai: AIService) {}
 
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
   @Post('chat')
-  async chat(@Body() chatDto: ChatDto) {
-    const result = await this.ai.chat(chatDto.message);
-    return {
-      reply: result.reply,
-      products: result.products,
-    };
+  async chat(@Req() req: any, @Body() chatDto: ChatDto) {
+    const userId = req.user?._id ?? req.user?.id;
+    return this.ai.chat(chatDto.message, userId);
   }
 
   @Get('suggestions')

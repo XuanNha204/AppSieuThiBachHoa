@@ -1,5 +1,5 @@
 import { Icon } from "@/elements";
-import { Colors, SCREEN_WIDTH, Sizes } from "@/utils";
+import { Colors, Radius, SCREEN_WIDTH, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Voice from "@react-native-voice/voice";
@@ -73,9 +73,7 @@ const BANNER_IMAGES = [
 // ─── Category Title Section ──────────────────────────────────────────────────
 
 const CategorySectionTitle = ({ title }: { title: string }) => {
-  const displayTitle = title
-    .toLowerCase()
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  const displayTitle = title.trim();
 
   return (
     <View style={categoryStyles.wrapper}>
@@ -111,7 +109,7 @@ const categoryStyles = StyleSheet.create({
   line: {
     flex: 1,
     height: 1,
-    backgroundColor: "#E0E0E0",
+    backgroundColor: Colors.Border,
   },
   center: {
     flexDirection: "row",
@@ -121,8 +119,8 @@ const categoryStyles = StyleSheet.create({
   },
   text: {
     fontSize: Sizes.wpx(15),
-    fontWeight: "800",
-    color: Colors.Primary,
+    fontFamily: Typography.heading,
+    color: Colors.Text,
     letterSpacing: 0.5,
   },
 });
@@ -162,14 +160,19 @@ const HomeHeader = ({
     <View style={{ paddingTop: insets.top }}>
       {/* Gradient header */}
       <LinearGradient
-        colors={["#FF5722", "#FF7043", "#FF8A65"]}
+        colors={["#10291F", "#174A35", "#356A4D"]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[headerStyles.gradient, { paddingBottom: Sizes.sm }]}
       >
         {/* Top row: menu + greeting */}
         <View style={headerStyles.topRow}>
-          <TouchableOpacity onPress={onMenuPress} style={headerStyles.menuBtn}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Mở danh mục"
+            onPress={onMenuPress}
+            style={headerStyles.menuBtn}
+          >
             <Icon
               type="ion"
               name="menu"
@@ -181,14 +184,19 @@ const HomeHeader = ({
           <View style={headerStyles.greeting}>
             <Text style={headerStyles.greetingSmall}>Xin chào,</Text>
             <Text style={headerStyles.greetingName}>
-              {(account?.name ?? "Khách")}! 👋
+              {(account?.name ?? "Khách")}
             </Text>
             <Text style={headerStyles.greetingSub}>
-              Hôm nay ăn gì nào?
+              Chọn điều tươi lành cho hôm nay
             </Text>
           </View>
 
-          <TouchableOpacity onPress={onCartPress} style={headerStyles.cartBtn}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Giỏ hàng, ${cartCount} sản phẩm`}
+            onPress={onCartPress}
+            style={headerStyles.cartBtn}
+          >
             <Icon
               type="ant"
               name="shopping-cart"
@@ -224,10 +232,15 @@ const HomeHeader = ({
             style={headerStyles.searchInput}
             onChangeText={onSearchChange}
             onFocus={onSearchFocus}
-            onSubmitEditing={onSearchSubmit}
+            onSubmitEditing={() => onSearchSubmit(search)}
             returnKeyType="search"
           />
-          <TouchableOpacity onPress={onMicPress} style={[headerStyles.micBtn, recording && headerStyles.micBtnActive]}>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={recording ? "Dừng tìm kiếm bằng giọng nói" : "Tìm kiếm bằng giọng nói"}
+            onPress={onMicPress}
+            style={[headerStyles.micBtn, recording && headerStyles.micBtnActive]}
+          >
             <Icon
               type="feather"
               name="mic"
@@ -245,6 +258,8 @@ const headerStyles = StyleSheet.create({
   gradient: {
     paddingHorizontal: Sizes.md,
     paddingTop: Sizes.sm,
+    borderBottomLeftRadius: Radius.xl,
+    borderBottomRightRadius: Radius.xl,
   },
   topRow: {
     flexDirection: "row",
@@ -254,8 +269,8 @@ const headerStyles = StyleSheet.create({
   menuBtn: {
     width: Sizes.wpx(38),
     height: Sizes.wpx(38),
-    borderRadius: Sizes.wpx(10),
-    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: Radius.md,
+    backgroundColor: "rgba(255,255,255,0.13)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -265,26 +280,26 @@ const headerStyles = StyleSheet.create({
   greetingSmall: {
     fontSize: Sizes.wpx(13),
     color: "rgba(255,255,255,0.85)",
-    fontWeight: "400",
+    fontFamily: Typography.body,
   },
   greetingName: {
     fontSize: Sizes.wpx(19),
     color: "#fff",
-    fontWeight: "800",
+    fontFamily: Typography.display,
     lineHeight: Sizes.wpx(26),
   },
   greetingSub: {
     fontSize: Sizes.wpx(12),
     color: "rgba(255,255,255,0.7)",
-    fontWeight: "400",
+    fontFamily: Typography.medium,
     marginTop: 1,
   },
   cartBtn: {
     position: "relative",
     width: Sizes.wpx(38),
     height: Sizes.wpx(38),
-    borderRadius: Sizes.wpx(10),
-    backgroundColor: "rgba(255,255,255,0.2)",
+    borderRadius: Radius.md,
+    backgroundColor: "rgba(255,255,255,0.13)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -295,15 +310,15 @@ const headerStyles = StyleSheet.create({
     minWidth: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: "#FFD600",
+    backgroundColor: Colors.Accent,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 3,
   },
   cartBadgeText: {
     fontSize: 10,
-    fontWeight: "800",
-    color: "#212121",
+    fontFamily: Typography.bold,
+    color: Colors.Text,
   },
   searchBarWrapper: {
     paddingHorizontal: Sizes.md,
@@ -313,15 +328,13 @@ const headerStyles = StyleSheet.create({
   searchBar: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#fff",
-    borderRadius: 22,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.lg,
     paddingHorizontal: Sizes.sm,
     height: SEARCH_BAR_HEIGHT,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 4,
+    ...Shadows.card,
+    borderWidth: 1,
+    borderColor: Colors.Border,
   },
   searchIconWrap: {
     marginRight: Sizes.xs,
@@ -329,14 +342,15 @@ const headerStyles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: Sizes.wpx(14),
-    color: "#212121",
+    color: Colors.Text,
+    fontFamily: Typography.body,
     paddingVertical: 0,
   },
   micBtn: {
     width: Sizes.wpx(36),
     height: Sizes.wpx(36),
     borderRadius: 18,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: Colors.SurfaceMuted,
     justifyContent: "center",
     alignItems: "center",
     marginLeft: Sizes.xs,
@@ -857,7 +871,7 @@ export function Home() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: "#F8F8F8",
+    backgroundColor: Colors.Background,
     flex: 1,
   },
   toastContainer: {
@@ -874,9 +888,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Sizes.lg,
     paddingVertical: Sizes.sm,
     borderRadius: Sizes.lg,
-    backgroundColor: "#4CAF50",
+    backgroundColor: Colors.Success,
     gap: Sizes.xs,
-    shadowColor: "#000",
+    shadowColor: Colors.Text,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -884,22 +898,22 @@ const styles = StyleSheet.create({
   },
   toastText: {
     color: "#fff",
-    fontWeight: "700",
+    fontFamily: Typography.bold,
     fontSize: Sizes.md,
   },
   suggestionBox: {
-    backgroundColor: "#fff",
+    backgroundColor: Colors.Surface,
     paddingHorizontal: Sizes.md,
     paddingVertical: Sizes.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#E0E0E0",
+    borderBottomColor: Colors.Border,
     maxHeight: Sizes.wpx(260),
   },
   suggestionSectionTitle: {
     fontSize: Sizes.wpx(13),
-    fontWeight: "700",
+    fontFamily: Typography.semibold,
     marginBottom: Sizes.xs,
-    color: "#424242",
+    color: Colors.Text,
   },
   suggestionRow: {
     flexDirection: "row",
@@ -909,11 +923,12 @@ const styles = StyleSheet.create({
   },
   suggestionText: {
     fontSize: Sizes.wpx(13),
-    color: "#212121",
+    color: Colors.Text,
+    fontFamily: Typography.body,
   },
   suggestionEmptyText: {
     fontSize: Sizes.sm,
-    color: "#757575",
+    color: Colors.TextMuted,
     textAlign: "center",
     paddingVertical: Sizes.sm,
   },
@@ -924,9 +939,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   recentDeleteText: {
-    color: "#000",
+    color: Colors.Text,
     fontSize: Sizes.wpx(18),
-    fontWeight: "700",
+    fontFamily: Typography.bold,
   },
 });
 
@@ -952,12 +967,12 @@ const listStyles = StyleSheet.create({
   },
   emptyText: {
     fontSize: Sizes.wpx(15),
-    fontWeight: "600",
-    color: "#757575",
+    fontFamily: Typography.semibold,
+    color: Colors.TextMuted,
   },
   emptySubText: {
     fontSize: Sizes.wpx(13),
-    color: "#BDBDBD",
+    color: Colors.TextMuted,
   },
   loadingBar: {
     padding: Sizes.xs,
@@ -966,6 +981,6 @@ const listStyles = StyleSheet.create({
   loadingText: {
     fontSize: Sizes.sm,
     color: Colors.Primary,
-    fontWeight: "500",
+    fontFamily: Typography.medium,
   },
 });

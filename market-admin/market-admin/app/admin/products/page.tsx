@@ -32,7 +32,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 
 const CATEGORY_OPTIONS = [
-  { key: "all", label: "Tất cả" },
+  { value: "all", label: "Tất cả" },
   ...PRODUCT_CATEGORIES,
 ] as const;
 
@@ -320,7 +320,7 @@ export default function ProductsPage() {
           </SelectTrigger>
           <SelectContent>
             {CATEGORY_OPTIONS.map((cat) => (
-              <SelectItem key={cat.key ?? cat.value} value={cat.key ?? cat.value}>
+              <SelectItem key={cat.value} value={cat.value}>
                 {cat.label}
               </SelectItem>
             ))}

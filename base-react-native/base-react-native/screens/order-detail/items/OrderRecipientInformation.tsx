@@ -1,5 +1,5 @@
 import { list_status } from "@/screens/order/Order";
-import { Colors, Sizes } from "@/utils";
+import { Colors, Radius, Shadows, Sizes } from "@/utils";
 import dayjs from "dayjs";
 import { StyleSheet, Text, View } from "react-native";
 import { useOrderById } from "../modues/useOrderById";
@@ -82,9 +82,12 @@ export function OrderRecipientInformation() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.Background,
+    backgroundColor: Colors.Surface,
     padding: Sizes.sm,
-    borderRadius: Sizes.xs,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    ...Shadows.soft,
     gap: Sizes.xs,
   },
 });

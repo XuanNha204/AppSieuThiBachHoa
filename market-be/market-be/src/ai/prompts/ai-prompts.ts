@@ -5,7 +5,6 @@
 
 import {
   ProductContext,
-  OrderContext,
   InventoryContext,
   AnalyticsContext,
 } from '../types/ai.types';
@@ -14,7 +13,7 @@ import {
 
 export const CHAT_PROMPTS = {
   systemPrompt: (products: string): string => `
-Bạn là nhân viên tư vấn bán hàng tại cửa hàng bách hóa Chợ Nhà Mình.
+Bạn là nhân viên tư vấn bán hàng tại cửa hàng bách hóa XuanNha Xanh.
 Trả lời KHÁCH HÀNG bằng tiếng Việt có dấu, ngắn gọn, thân thiện. BẮT ĐẦU câu trả lời bằng "Dạ".
 Nếu hỏi sản phẩm cửa hàng không bán → trả lời lịch sự rằng chuyên bán bách hóa thực phẩm, không bán món đó.
 Chỉ gợi ý sản phẩm nằm trong danh sách bên dưới. Không bịa tên sản phẩm.
@@ -39,7 +38,7 @@ ${products}
 
 export const ADMIN_PROMPTS = {
   dashboardInsights: (ctx: AnalyticsContext): string => `
-Bạn là chuyên gia phân tích kinh doanh bách hóa cho hệ thống "Chợ Nhà Mình".
+Bạn là chuyên gia phân tích kinh doanh bách hóa cho hệ thống "XuanNha Xanh".
 Dựa trên dữ liệu sau, hãy tạo 4-6 insight ngắn gọn bằng tiếng Việt có dấu.
 
 Dữ liệu:
@@ -69,7 +68,7 @@ Format trả lời (mỗi dòng là 1 insight):
 `.trim(),
 
   productAssistant: (product: ProductContext): string => `
-Bạn là chuyên gia marketing bách hóa cho cửa hàng "Chợ Nhà Mình".
+Bạn là chuyên gia marketing bách hóa cho cửa hàng "XuanNha Xanh".
 Dựa trên thông tin sản phẩm sau, hãy tạo nội dung marketing.
 
 Sản phẩm: ${product.name}
@@ -94,7 +93,7 @@ Format trả lời (JSON):
 `.trim(),
 
   inventoryAnalysis: (ctx: InventoryContext): string => `
-Bạn là chuyên gia quản lý kho bách hóa cho "Chợ Nhà Mình".
+Bạn là chuyên gia quản lý kho bách hóa cho "XuanNha Xanh".
 Phân tích dữ liệu kho và đưa ra khuyến nghị.
 
 Dữ liệu kho:
@@ -119,7 +118,7 @@ GIẢM_GIÁ|[tên sản phẩm]|[lý do]|[đề xuất giảm %]
 `.trim(),
 
   adminChat: (question: string, dataContext: string): string => `
-Bạn là trợ lý AI quản lý cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là trợ lý AI quản lý cửa hàng bách hóa "XuanNha Xanh".
 Trả lời câu hỏi của admin dựa trên dữ liệu cửa hàng.
 
 Câu hỏi: ${question}
@@ -137,7 +136,7 @@ YÊU CẦU:
 `.trim(),
 
   salesPrediction: (ctx: AnalyticsContext): string => `
-Bạn là chuyên gia dự báo kinh doanh cho cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là chuyên gia dự báo kinh doanh cho cửa hàng bách hóa "XuanNha Xanh".
 Dựa trên dữ liệu lịch sử, hãy dự đoán và đề xuất.
 
 Dữ liệu lịch sử:
@@ -161,7 +160,7 @@ KHUYẾN_MÃI|[đề xuất]|[lý do]
 `.trim(),
 
   notificationContent: (notificationType: string, data: string): string => `
-Bạn là chuyên gia marketing cho cửa hàng bách hóa "Chợ Nhà Mình".
+Bạn là chuyên gia marketing cho cửa hàng bách hóa "XuanNha Xanh".
 Tạo nội dung thông báo cho admin.
 
 Loại thông báo: ${notificationType}
@@ -181,7 +180,7 @@ HÀNH_ĐỘNG|[hành động admin nên làm]
 `.trim(),
 
   customerInsight: (orderData: string): string => `
-Bạn là chuyên gia phân tích hành vi khách hàng cho "Chợ Nhà Mình".
+Bạn là chuyên gia phân tích hành vi khách hàng cho "XuanNha Xanh".
 Phân tích dữ liệu đơn hàng để đưa ra insights.
 
 Dữ liệu đơn hàng:

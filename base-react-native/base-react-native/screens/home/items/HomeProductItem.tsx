@@ -1,5 +1,5 @@
 import { Icon } from "@/elements";
-import { BASE_URL_BE, Colors, SCREEN_WIDTH, Sizes } from "@/utils";
+import { BASE_URL_BE, Colors, Radius, SCREEN_WIDTH, Shadows, Sizes, Typography } from "@/utils";
 import { TProduct } from "@/utils/api/request";
 import { formatVND } from "@/utils/helpers";
 import { Image } from "expo-image";
@@ -12,7 +12,7 @@ const GAP = Sizes.sm;
 const NUM_COLUMNS = 2;
 const ITEM_WIDTH =
   (SCREEN_WIDTH - HORIZONTAL_PADDING * 2 - GAP) / NUM_COLUMNS;
-const CARD_BORDER_RADIUS = Sizes.md;
+const CARD_BORDER_RADIUS = Radius.lg;
 const IMAGE_HEIGHT = ITEM_WIDTH;
 
 type Props = {
@@ -51,7 +51,7 @@ export function HomeProductItem({
   const isOutOfStock = product.stock <= 0;
 
   return (
-    <View style={[styles.card, isOutOfStock && styles.cardDisabled]}>
+    <View style={[styles.card, Shadows.card, isOutOfStock && styles.cardDisabled]}>
       {/* ẢNH SẢN PHẨM */}
       <View style={styles.imageContainer}>
         <Image
@@ -67,6 +67,8 @@ export function HomeProductItem({
         )}
         {showFavoriteToggle && (
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={isFavorite ? `Bỏ yêu thích ${product.name}` : `Yêu thích ${product.name}`}
             style={styles.heartBtn}
             onPress={onFavoriteToggle}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -104,6 +106,8 @@ export function HomeProductItem({
         {/* Row: Nút + và SL */}
         <View style={styles.bottomRow}>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Thêm ${product.name} vào giỏ hàng`}
             disabled={isOutOfStock}
             onPress={() => handleAddProduct(product)}
             activeOpacity={0.75}
@@ -116,7 +120,7 @@ export function HomeProductItem({
               type="entypo"
               name="plus"
               size={Sizes.md}
-              color="#fff"
+              color={Colors.OnPrimary}
             />
           </TouchableOpacity>
 
@@ -132,15 +136,12 @@ export function HomeProductItem({
 const styles = StyleSheet.create({
   card: {
     width: ITEM_WIDTH,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: Colors.Surface,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
     marginBottom: GAP,
+    borderWidth: 1,
+    borderColor: Colors.Border,
   },
   cardDisabled: {
     opacity: 0.7,
@@ -148,7 +149,7 @@ const styles = StyleSheet.create({
   imageContainer: {
     width: "100%",
     height: IMAGE_HEIGHT,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: Colors.SurfaceMuted,
   },
   image: {
     width: "100%",
@@ -175,10 +176,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 8,
     right: 8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: "rgba(0,0,0,0.35)",
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(16,41,31,0.48)",
     justifyContent: "center",
     alignItems: "center",
   },
@@ -187,25 +188,26 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: Sizes.wpx(14),
-    fontWeight: "600",
-    color: "#212121",
+    fontFamily: Typography.semibold,
+    color: Colors.Text,
     lineHeight: Sizes.wpx(19),
     marginBottom: 4,
   },
   price: {
     fontSize: Sizes.wpx(15),
-    fontWeight: "700",
-    color: Colors.Primary,
+    fontFamily: Typography.bold,
+    color: Colors.Secondary,
     marginBottom: 2,
   },
   unit: {
     fontSize: Sizes.wpx(12),
-    fontWeight: "400",
-    color: "#757575",
+    fontFamily: Typography.body,
+    color: Colors.TextMuted,
   },
   description: {
     fontSize: Sizes.wpx(12),
-    color: "#9E9E9E",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     marginBottom: Sizes.xs,
     lineHeight: Sizes.wpx(16),
   },
@@ -216,9 +218,9 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   addButton: {
-    width: Sizes.wpx(36),
-    height: Sizes.wpx(36),
-    borderRadius: Sizes.wpx(18),
+    width: 44,
+    height: 44,
+    borderRadius: Radius.md,
     backgroundColor: Colors.Primary,
     justifyContent: "center",
     alignItems: "center",
@@ -229,7 +231,7 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   addButtonDisabled: {
-    backgroundColor: "#BDBDBD",
+    backgroundColor: Colors.TextMuted,
     shadowOpacity: 0,
   },
   stockContainer: {
@@ -240,7 +242,7 @@ const styles = StyleSheet.create({
   },
   stockText: {
     fontSize: Sizes.wpx(12),
-    fontWeight: "500",
-    color: "#757575",
+    fontFamily: Typography.medium,
+    color: Colors.TextMuted,
   },
 });

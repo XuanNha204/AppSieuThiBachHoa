@@ -160,9 +160,6 @@ export default function AIAnalyticsPage() {
       const products: any[] = productsRes.status === "fulfilled" ? productsRes.value?.data?.data ?? [] : [];
       const totalUsers = usersRes.status === "fulfilled" ? (usersRes.value?.data?.total ?? 0) : 0;
 
-      console.log(`[AI Analytics] Orders fetched: ${orders.length}`);
-      console.log(`[AI Analytics] Products fetched: ${products.length}`);
-
       // Aggregate orders client-side (SAME LOGIC as dashboard)
       const now = new Date();
       const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
@@ -173,8 +170,6 @@ export default function AIAnalyticsPage() {
       const aiData = aiRes.status === "fulfilled" ? (aiRes.value?.data ?? aiRes.value ?? {}) : {};
       const topCategories: Array<{ category: string; revenue: number; growth: number; growthWeek: number; growthToday: number }> =
         Array.isArray(aiData.topCategories) ? aiData.topCategories : [];
-      console.log(`[AI Analytics] topCategories from backend:`, topCategories);
-
       // Revenue orders: completed OR paid/shipping OR sepay payment.status=paid
       const revenueOrders = orders.filter((o) => {
         if (o.status === "completed") return true;
@@ -182,9 +177,6 @@ export default function AIAnalyticsPage() {
         if (o.status === "pending" && o.payment?.status === "paid") return true;
         return false;
       });
-
-      console.log(`[AI Analytics] Revenue orders: ${revenueOrders.length}`);
-      console.log(`[AI Analytics] Order statuses:`, orders.reduce((acc: any, o) => { acc[o.status] = (acc[o.status] || 0) + 1; return acc; }, {}));
 
       const todayRevenue = revenueOrders
         .filter((o) => new Date(o.createdAt) >= todayStart)
@@ -217,8 +209,6 @@ export default function AIAnalyticsPage() {
 
       const avgOrderValue = weekOrders > 0 ? Math.round(weekRevenue / weekOrders) : 0;
       const insights = aiData.insights ?? "";
-
-      console.log(`[AI Analytics] Aggregated - todayRev=${todayRevenue}, weekRev=${weekRevenue}, monthRev=${monthRevenue}`);
 
       setOverviewData({
         todayRevenue,
@@ -352,8 +342,6 @@ export default function AIAnalyticsPage() {
   const loadPrediction = useCallback(async () => {
     try {
       const raw = await apiClient.get("/ai-admin/prediction");
-      console.log("[AI Analytics] Raw response:", raw);
-
       // ResponseInterceptor wraps ALL endpoints as { success: true, data: { ... } }
       // apiClient.get already unwraps axios response, so raw = { success, data: { forecast, ... } }
       // We need to go one level deeper to get the actual prediction data
@@ -362,30 +350,6 @@ export default function AIAnalyticsPage() {
       const data = innerData !== undefined && innerData?.forecast !== undefined
         ? innerData
         : raw;
-
-      console.log("[AI Analytics] Unwrapped data keys:", data && typeof data === 'object' ? Object.keys(data) : "N/A");
-      console.log("[AI Analytics] smartForecast:", data?.forecast?.smartForecast);
-      console.log("[AI Analytics] predictedRevenue:", data?.forecast?.smartForecast?.predictedRevenue);
-      console.log("[AI Analytics] WMA:", data?.forecast?.smartForecast?.wmaForecast);
-      console.log("[AI Analytics] EWMA:", data?.forecast?.smartForecast?.ewmaForecast);
-      console.log("[AI Analytics] Confidence:", data?.forecast?.smartForecast?.confidenceScore);
-      console.log("[AI Analytics] trend:", data?.forecast?.smartForecast?.revenueTrend);
-      console.log("[AI Analytics] anomalies:", data?.forecast?.anomalies);
-      console.log("[AI Analytics] seasonality:", data?.forecast?.seasonality);
-      console.log("[AI Analytics] riskAnalysis:", data?.forecast?.riskAnalysis);
-      console.log("[AI Analytics] forecastExplanation:", data?.forecast?.forecastExplanation);
-      console.log("[AI Analytics] riskAnalysis alerts:", data?.forecast?.riskAnalysis?.alerts);
-      console.log("[AI Analytics] Charts trend7Days:", data?.forecast?.trend7Days);
-      console.log("[AI Analytics] hotCategories:", data?.forecast?.hotCategories);
-      console.log("[AI Analytics] topSelling:", data?.forecast?.topSelling);
-      console.log("[AI Analytics] businessInsights:", data?.businessInsights);
-      console.log("[AI Analytics] promotionIdeas:", data?.promotionIdeas);
-      console.log("[AI Analytics] inventoryStrategy:", data?.inventoryStrategy);
-      console.log("[AI Analytics] marketingStrategy:", data?.marketingStrategy);
-
-      if (!data?.forecast?.smartForecast?.predictedRevenue) {
-        console.warn("[AI Analytics] ⚠️ predictedRevenue is undefined! Data:", JSON.stringify(data?.forecast?.smartForecast, null, 2));
-      }
 
       setPredictionData(data);
     } catch (err) {

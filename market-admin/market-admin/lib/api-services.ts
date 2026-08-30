@@ -92,7 +92,6 @@ export const productService = {
     limit?: number;
     search?: string;
   }): Promise<PaginatedResponse<Product>> => {
-    console.log('🚀 ~ params:', params);
     try {
       const response = await apiClient.get('admin/products', { params });
       toast({

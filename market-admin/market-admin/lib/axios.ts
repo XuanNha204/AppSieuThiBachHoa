@@ -4,7 +4,7 @@ import { toast } from "@/hooks/use-toast"
 // Create axios instance with base configuration
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:5005",
-  timeout: 120000, // Tăng lên 120s để chờ AI (LM Studio) xử lý embedding
+  timeout: 120000, // Tăng lên 120s để chờ hosted AI xử lý yêu cầu
   headers: {
     "Content-Type": "application/json",
   },

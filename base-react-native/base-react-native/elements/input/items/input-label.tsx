@@ -1,4 +1,4 @@
-import { Colors, Sizes } from "@/utils";
+import { Colors, Sizes, Typography } from "@/utils";
 import { StyleProp, Text, TextStyle } from "react-native";
 
 type Props = { label?: string; required?: boolean, style?: StyleProp<TextStyle> };
@@ -7,7 +7,7 @@ export function InputLabel(props: Props) {
   if (!label) return null;
 
   return (
-    <Text style={[{paddingBottom: Sizes["2xs"]}, style]}>
+    <Text style={[{ paddingBottom: Sizes["2xs"], color: Colors.Text, fontFamily: Typography.semibold, fontSize: 13 }, style]}>
       {label}
       {!!required && <Text style={{ color: Colors.Warning }}>*</Text>}
     </Text>

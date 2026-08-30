@@ -1,5 +1,5 @@
 import { Icon } from "@/elements";
-import { BASE_URL_BE, Colors, Sizes } from "@/utils";
+import { BASE_URL_BE, Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
 import { formatVND } from "@/utils/helpers";
 import { Image } from "expo-image";
@@ -42,7 +42,7 @@ export function ProductCard({ product }: Props) {
   return (
     <View style={[styles.card, isOutOfStock && styles.cardDisabled]}>
       {/* Image */}
-      <TouchableOpacity onPress={handleViewProduct} activeOpacity={0.85}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Xem sản phẩm ${product.name}`} onPress={handleViewProduct} activeOpacity={0.85}>
         <View style={styles.imageBox}>
           <Image
             source={{ uri: imageUri }}
@@ -53,12 +53,14 @@ export function ProductCard({ product }: Props) {
           {/* Badges */}
           {product.lowStock && !isOutOfStock && (
             <View style={styles.badgeLowStock}>
-              <Text style={styles.badgeText}>⚠️ Sắp hết</Text>
+              <Icon type="feather" name="alert-triangle" size={12} color={Colors.Warning} />
+              <Text style={styles.badgeText}>Sắp hết</Text>
             </View>
           )}
           {product.cheapPrice && (
             <View style={styles.badgeCheap}>
-              <Text style={styles.badgeText}>🔥 Giá tốt</Text>
+              <Icon type="feather" name="zap" size={12} color={Colors.Secondary} />
+              <Text style={styles.badgeText}>Giá tốt</Text>
             </View>
           )}
           {isOutOfStock && (
@@ -86,6 +88,8 @@ export function ProductCard({ product }: Props) {
             style={styles.viewBtn}
             onPress={handleViewProduct}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Xem sản phẩm ${product.name}`}
           >
             <Icon type="feather" name="eye" size={14} color={Colors.Primary} />
             <Text style={styles.viewBtnText}>Xem SP</Text>
@@ -96,12 +100,14 @@ export function ProductCard({ product }: Props) {
             onPress={handleAddToCart}
             disabled={isOutOfStock || adding}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={`Thêm ${product.name} vào giỏ hàng`}
           >
             {adding ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color={Colors.OnPrimary} />
             ) : (
               <>
-                <Icon type="ion" name="cart-outline" size={16} color="#fff" />
+                <Icon type="ion" name="cart-outline" size={16} color={Colors.OnPrimary} />
                 <Text style={styles.cartBtnText}>Thêm</Text>
               </>
             )}
@@ -117,14 +123,12 @@ const CARD_WIDTH = 180;
 const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
-    backgroundColor: "#fff",
-    borderRadius: 14,
+    backgroundColor: Colors.Surface,
+    borderRadius: Radius.lg,
     overflow: "hidden",
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    ...Shadows.soft,
   },
   cardDisabled: {
     opacity: 0.6,
@@ -132,7 +136,7 @@ const styles = StyleSheet.create({
   imageBox: {
     width: CARD_WIDTH,
     height: CARD_WIDTH * 0.75,
-    backgroundColor: "#F5F5F5",
+    backgroundColor: Colors.SurfaceMuted,
   },
   image: {
     width: "100%",
@@ -142,23 +146,30 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 6,
     left: 6,
-    backgroundColor: "#FFF3E0",
-    borderRadius: 8,
+    backgroundColor: Colors.WarningBg,
+    borderRadius: Radius.pill,
     paddingHorizontal: 6,
     paddingVertical: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
   },
   badgeCheap: {
     position: "absolute",
     top: 6,
     right: 6,
-    backgroundColor: "#FFEBEE",
-    borderRadius: 8,
+    backgroundColor: Colors.ErrorBg,
+    borderRadius: Radius.pill,
     paddingHorizontal: 6,
     paddingVertical: 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
   },
   badgeText: {
     fontSize: 10,
-    fontWeight: "700",
+    fontFamily: Typography.bold,
+    color: Colors.Text,
   },
   outOfStockOverlay: {
     position: "absolute",
@@ -171,13 +182,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   outOfStockText: {
-    color: "#fff",
-    fontWeight: "700",
+    color: Colors.OnPrimary,
+    fontFamily: Typography.bold,
     fontSize: 13,
     backgroundColor: "rgba(0,0,0,0.6)",
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 4,
+    borderRadius: Radius.sm,
     overflow: "hidden",
   },
   info: {
@@ -185,25 +196,26 @@ const styles = StyleSheet.create({
   },
   name: {
     fontSize: 13,
-    fontWeight: "600",
-    color: "#212121",
+    fontFamily: Typography.semibold,
+    color: Colors.Text,
     lineHeight: 18,
     marginBottom: 3,
   },
   price: {
     fontSize: 14,
-    fontWeight: "700",
-    color: Colors.Primary,
+    fontFamily: Typography.bold,
+    color: Colors.Secondary,
     marginBottom: 2,
   },
   unit: {
     fontSize: 11,
-    fontWeight: "400",
-    color: "#757575",
+    fontFamily: Typography.body,
+    color: Colors.TextMuted,
   },
   desc: {
     fontSize: 11,
-    color: "#9E9E9E",
+    color: Colors.TextMuted,
+    fontFamily: Typography.body,
     marginBottom: 6,
   },
   actions: {
@@ -217,15 +229,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
+    minHeight: 44,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     borderWidth: 1,
     borderColor: Colors.Primary,
   },
   viewBtnText: {
     fontSize: 12,
     color: Colors.Primary,
-    fontWeight: "600",
+    fontFamily: Typography.semibold,
   },
   cartBtn: {
     flex: 1,
@@ -233,16 +246,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
+    minHeight: 44,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: Radius.md,
     backgroundColor: Colors.Primary,
   },
   cartBtnDisabled: {
-    backgroundColor: "#BDBDBD",
+    backgroundColor: Colors.Border,
   },
   cartBtnText: {
     fontSize: 12,
-    color: "#fff",
-    fontWeight: "600",
+    color: Colors.OnPrimary,
+    fontFamily: Typography.semibold,
   },
 });

@@ -40,7 +40,7 @@ export class DashboardService {
    * GET /admin/dashboard-summary
    *
    * Returns full dashboard summary from real MongoDB data.
-   * NO AI - NO LM Studio - NO prediction.
+   * NO hosted AI - NO prediction.
    */
   async getDashboardSummary(): Promise<DashboardSummary> {
     const now = new Date();

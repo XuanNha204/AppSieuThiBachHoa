@@ -1,6 +1,6 @@
 import { Icon } from "@/elements";
 import { list_status } from "@/screens/order/Order";
-import { BASE_URL_BE, Colors, Sizes } from "@/utils";
+import { BASE_URL_BE, Colors, Radius, Shadows, Sizes } from "@/utils";
 import { formatVND } from "@/utils/helpers";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { useOrderById } from "../modues/useOrderById";
@@ -44,7 +44,7 @@ export function OrderDetailCart() {
                   style={{
                     width: Sizes.wpx(48),
                     height: Sizes.wpx(48),
-                    borderRadius: Sizes.xs,
+                    borderRadius: Radius.sm,
                     objectFit: "cover",
                   }}
                 />
@@ -53,8 +53,8 @@ export function OrderDetailCart() {
                   style={{ 
                     width: Sizes.wpx(48), 
                     height: Sizes.wpx(48), 
-                    borderRadius: Sizes.xs, 
-                    backgroundColor: "#eee",
+                    borderRadius: Radius.sm, 
+                    backgroundColor: Colors.SurfaceMuted,
                     justifyContent: "center",
                     alignItems: "center"
                   }} 
@@ -127,9 +127,12 @@ export function OrderDetailCart() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: Colors.Background,
+    backgroundColor: Colors.Surface,
     padding: Sizes.sm,
-    borderRadius: Sizes.xs,
+    borderRadius: Radius.lg,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    ...Shadows.soft,
     gap: Sizes.md,
   },
 });
