@@ -1,3 +1,6 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { BASE_URL_BE, Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
@@ -6,12 +9,9 @@ import { router } from "expo-router";
 import { useCallback } from "react";
 import { useController } from "react-hook-form";
 import {
-  Alert,
   FlatList,
   Image,
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useOrders } from "./modules/useOrder";

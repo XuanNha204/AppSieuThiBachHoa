@@ -1,7 +1,8 @@
+import { Text } from "@/components/ui/LocalizedText";
 import { list_status } from "@/screens/order/Order";
 import { Colors, Radius, Shadows, Sizes } from "@/utils";
 import dayjs from "dayjs";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useOrderById } from "../modues/useOrderById";
 
 export function OrderRecipientInformation() {

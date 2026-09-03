@@ -1,3 +1,6 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
  // screens/checkout/items/CheckoutPromotion.tsx
 import { Icon } from "@/elements";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
@@ -13,10 +16,7 @@ import dayjs from "dayjs";
 import React, { createRef, useCallback, useMemo } from "react";
 import { useController } from "react-hook-form";
 import {
-  Alert,
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useCarts } from "../../home/modules/useCarts";

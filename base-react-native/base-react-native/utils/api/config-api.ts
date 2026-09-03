@@ -26,6 +26,7 @@ api.interceptors.request.use(
       const isAuthRequest =
         url.includes("/auth/local/login") ||
         url.includes("/auth/local/signup") ||
+        url.includes("/auth/social") ||
         url.includes("/auth/forgot-password");
 
       if (!isAuthRequest) {

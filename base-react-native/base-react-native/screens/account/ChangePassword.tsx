@@ -1,16 +1,15 @@
+import { Pressable, TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { TextInput } from "@/components/ui/LocalizedTextInput";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { BASE_URL_BE, Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { Icon } from "@/elements";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
-  Alert,
-  Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   TextInputProps,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

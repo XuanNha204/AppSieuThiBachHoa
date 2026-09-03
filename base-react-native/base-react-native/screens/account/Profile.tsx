@@ -1,3 +1,7 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { TextInput } from "@/components/ui/LocalizedTextInput";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API, TProfileResponse } from "@/utils/api/request";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -5,7 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import { Alert, Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAccount } from "./modules/useAccount";
 
@@ -30,12 +34,13 @@ export function Profile() {
           AsyncStorage.getItem(nameKey), AsyncStorage.getItem(phoneKey), AsyncStorage.getItem(avatarKey),
         ]);
         setName(savedName || account?.name || "");
-        if (savedPhone) setPhone(savedPhone);
-        if (savedAvatar?.startsWith("http")) {
-          setAvatarUrl(savedAvatar);
+        setPhone(savedPhone || account?.phone || "");
+        const effectiveAvatar = savedAvatar || account?.avatar || "";
+        if (effectiveAvatar.startsWith("http")) {
+          setAvatarUrl(effectiveAvatar);
           setLocalAvatar(null);
-        } else if (savedAvatar) {
-          setLocalAvatar(savedAvatar);
+        } else if (effectiveAvatar) {
+          setLocalAvatar(effectiveAvatar);
           setAvatarUrl("");
         } else {
           setAvatarUrl("");
@@ -45,7 +50,14 @@ export function Profile() {
         console.log("load profile error ~ ", error);
       }
     })();
-  }, [nameKey, phoneKey, avatarKey, account?.name]);
+  }, [
+    nameKey,
+    phoneKey,
+    avatarKey,
+    account?.avatar,
+    account?.name,
+    account?.phone,
+  ]);
 
   const initials = name.trim().split(" ").filter(Boolean).map((word) => word[0].toUpperCase()).join("").slice(0, 2) || "N";
 
@@ -77,6 +89,10 @@ export function Profile() {
       Alert.alert("Thông báo", "Tên hiển thị không được để trống.");
       return;
     }
+    if (!/^\d{10}$/.test(phone.trim())) {
+      Alert.alert("Thông báo", "Số điện thoại phải gồm đúng 10 chữ số.");
+      return;
+    }
     try {
       setLoading(true);
       const finalAvatar = localAvatar || avatarUrl || "";
@@ -85,11 +101,11 @@ export function Profile() {
       await AsyncStorage.setItem(phoneKey, phone.trim());
       if (finalAvatar) await AsyncStorage.setItem(avatarKey, finalAvatar);
       else await AsyncStorage.removeItem(avatarKey);
-      queryClient.setQueryData<TProfileResponse | undefined>(["account"], (old) => old ? ({
+      queryClient.setQueryData<TProfileResponse | undefined>(["APP", "ACCOUNT"], (old) => old ? ({
         ...old,
         data: { ...old.data, name: name.trim(), phone: phone.trim(), avatar: finalAvatar || old.data.avatar },
       }) : old);
-      await queryClient.invalidateQueries({ queryKey: ["account"] });
+      await queryClient.invalidateQueries({ queryKey: ["APP", "ACCOUNT"] });
       Alert.alert("Thành công", "Cập nhật thông tin thành công.", [{ text: "OK", onPress: () => router.back() }]);
     } catch (error) {
       console.log("update profile error ~ ", error);
@@ -120,7 +136,7 @@ export function Profile() {
 
         <View style={styles.card}>
           <LabeledInput label="Tên hiển thị" value={name} onChangeText={setName} placeholder="Nhập tên hiển thị" />
-          <LabeledInput label="Số điện thoại" value={phone} onChangeText={setPhone} placeholder="Ví dụ: 082999xxxx" keyboardType="phone-pad" />
+          <LabeledInput label="Số điện thoại" value={phone} onChangeText={setPhone} placeholder="Ví dụ: 082999xxxx" keyboardType="phone-pad" maxLength={10} />
           <LabeledInput label="Liên kết ảnh đại diện" value={avatarUrl} onChangeText={(text: string) => { setAvatarUrl(text); if (text) setLocalAvatar(null); }} placeholder="https://..." autoCapitalize="none" />
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Lưu thông tin hồ sơ" onPress={handleSave} disabled={loading} activeOpacity={0.86} style={[styles.saveButton, loading && styles.disabled]}>
             <Text style={styles.saveText}>{loading ? "Đang lưu..." : "Lưu thông tin"}</Text>

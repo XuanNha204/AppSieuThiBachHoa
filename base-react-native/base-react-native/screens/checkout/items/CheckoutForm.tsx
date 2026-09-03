@@ -1,10 +1,12 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Input } from "@/elements";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { getSelectedAddress } from "@/utils/address-storage";
 import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 export function CheckoutForm() {
   const {
@@ -52,9 +54,11 @@ export function CheckoutForm() {
         placeholder="Số điện thoại"
         rules={{
           required: { value: true, message: "Vui lòng nhập số điện thoại" },
+          pattern: { value: /^\d{10}$/, message: "validation.phone10" },
         }}
         textInputProps={{
           keyboardType: "phone-pad",
+          maxLength: 10,
         }}
       />
 

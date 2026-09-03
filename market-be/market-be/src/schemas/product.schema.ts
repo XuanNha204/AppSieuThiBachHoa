@@ -45,4 +45,5 @@ export class Product {
 }
 
 export const ProductSchema = SchemaFactory.createForClass(Product);
+ProductSchema.index({ isDeleted: 1, stock: 1, category: 1 });
 ProductSchema.plugin(softDeletePlugin);

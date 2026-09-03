@@ -1,8 +1,9 @@
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { list_status } from "@/screens/order/Order";
 import { BASE_URL_BE, Colors, Radius, Shadows, Sizes } from "@/utils";
 import { formatVND } from "@/utils/helpers";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useOrderById } from "../modues/useOrderById";
 
 export function OrderDetailCart() {

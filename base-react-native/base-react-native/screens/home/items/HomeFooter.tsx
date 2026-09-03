@@ -1,8 +1,10 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
 import { useCallback } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useCarts } from "../modules/useCarts";
 import { cartBottomSheetModalRef } from "./HomeCart";
 
@@ -60,8 +62,8 @@ export function HomeFooter({ bottomOffset = 60 }: { bottomOffset?: number }) {
           style={styles.ctaButton}
         >
           <Icon
-            type="ion"
-            name="cart-outline"
+            type="material"
+            name="shopping-cart"
             size={Sizes.wpx(18)}
             color={Colors.OnPrimary}
           />

@@ -1,3 +1,7 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { TextInput } from "@/components/ui/LocalizedTextInput";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import {
   addAddress,
@@ -14,13 +18,9 @@ import { router, useFocusEffect } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Modal,
   
-  Text,
-  TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";

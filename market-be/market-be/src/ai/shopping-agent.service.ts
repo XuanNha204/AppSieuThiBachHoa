@@ -75,12 +75,14 @@ function validBudget(value: number): number | null {
 export function extractBudgetVnd(message: string): number | null {
   const normalized = LanguageUtils.normalize(message);
 
-  const million = normalized.match(/(\d+(?:[.,]\d+)?)\s*(?:trieu)\b/i);
+  const million = normalized.match(/(\d+(?:[.,]\d+)?)\s*(?:trieu|million)\b/i);
   if (million) {
     return validBudget(parseLocalizedNumber(million[1]) * 1_000_000);
   }
 
-  const thousand = normalized.match(/(\d+(?:[.,]\d+)?)\s*(?:k|nghin|ngan)\b/i);
+  const thousand = normalized.match(
+    /(\d+(?:[.,]\d+)?)\s*(?:k|nghin|ngan|thousand)\b/i,
+  );
   if (thousand) {
     return validBudget(parseLocalizedNumber(thousand[1]) * 1_000);
   }
@@ -105,6 +107,10 @@ export function isBudgetShoppingRequest(message: string): boolean {
     /an\s*(toi|trua|sang)/,
     /chon.*(mon|do an|thuc pham|san pham)/,
     /mua.*(do an|thuc pham|nguyen lieu)/,
+    /ingredients?/,
+    /(dinner|lunch|breakfast|meal)/,
+    /choose.*(food|products?|ingredients?|groceries)/,
+    /buy.*(food|ingredients?|groceries)/,
   ].some((pattern) => pattern.test(normalized));
 }
 
@@ -121,6 +127,7 @@ export class ShoppingAgentService {
     userMessage: string,
     userId: string,
     allProducts: AgentProduct[],
+    language: 'vi' | 'en' = 'vi',
   ): Promise<ShoppingAgentExecution | null> {
     if (!isBudgetShoppingRequest(userMessage)) return null;
 
@@ -129,7 +136,9 @@ export class ShoppingAgentService {
     if (!candidates.length) {
       return this.emptyExecution(
         budget,
-        'Dạ, hiện chưa có nguyên liệu còn hàng phù hợp với ngân sách của anh/chị ạ.',
+        language === 'en'
+          ? 'There are currently no in-stock ingredients that fit your budget.'
+          : 'Dạ, hiện chưa có nguyên liệu còn hàng phù hợp với ngân sách của anh/chị ạ.',
       );
     }
 
@@ -137,6 +146,7 @@ export class ShoppingAgentService {
       userMessage,
       budget,
       candidates,
+      language,
     );
     let selected = this.validatePlan(proposedPlan, candidates, budget);
     if (!selected.length) {
@@ -148,11 +158,19 @@ export class ShoppingAgentService {
     if (!selected.length) {
       return this.emptyExecution(
         budget,
-        'Dạ, em chưa tìm được tổ hợp nguyên liệu phù hợp mà không vượt ngân sách ạ.',
+        language === 'en'
+          ? 'I could not find a suitable ingredient combination within your budget.'
+          : 'Dạ, em chưa tìm được tổ hợp nguyên liệu phù hợp mà không vượt ngân sách ạ.',
       );
     }
 
-    return this.executeAddToCart(userId, budget, selected, proposedPlan?.menu);
+    return this.executeAddToCart(
+      userId,
+      budget,
+      selected,
+      proposedPlan?.menu,
+      language,
+    );
   }
 
   private getCandidates(
@@ -191,6 +209,7 @@ export class ShoppingAgentService {
     userMessage: string,
     budget: number,
     products: AgentProduct[],
+    language: 'vi' | 'en',
   ): Promise<ProposedPlan | null> {
     const catalog = products
       .map(
@@ -206,6 +225,9 @@ export class ShoppingAgentService {
       `Tổng price * quantity phải <= ${budget} VND. Chọn tối đa ${MAX_AGENT_ITEMS} dòng, quantity là số nguyên dương và không vượt stock.`,
       'Ưu tiên một bữa ăn cân bằng: món chính/protein, rau và tinh bột hoặc nguyên liệu bổ trợ.',
       'Chỉ dùng đúng productId trong danh mục. Trả về JSON thuần, không markdown:',
+      language === 'en'
+        ? 'Write the menu and item reasons in English.'
+        : 'Viết mô tả thực đơn và lý do bằng tiếng Việt.',
       '{"menu":"mô tả bữa ăn ngắn","items":[{"productId":"id","quantity":1,"reason":"lý do ngắn"}]}',
       '',
       'DANH MỤC SẢN PHẨM:',
@@ -398,6 +420,7 @@ export class ShoppingAgentService {
     budget: number,
     selected: ValidatedItem[],
     menu?: string,
+    language: 'vi' | 'en' = 'vi',
   ): Promise<ShoppingAgentExecution> {
     const addedItems: ShoppingCartAgentItem[] = [];
     const addedProducts: AgentProduct[] = [];
@@ -440,13 +463,46 @@ export class ShoppingAgentService {
     };
 
     return {
-      reply: this.buildReply(agent, menu),
+      reply: this.buildReply(agent, menu, language),
       products: addedProducts,
       agent,
     };
   }
 
-  private buildReply(agent: ShoppingCartAgentResult, menu?: string): string {
+  private buildReply(
+    agent: ShoppingCartAgentResult,
+    menu?: string,
+    language: 'vi' | 'en' = 'vi',
+  ): string {
+    if (language === 'en') {
+      if (!agent.items.length) {
+        return 'I selected the ingredients, but could not add them because stock changed. Please try again.';
+      }
+
+      const itemLines = agent.items
+        .map(
+          (item) =>
+            `- ${item.productName} x${item.quantity}: ${this.formatCurrency(item.lineTotal)}`,
+        )
+        .join('\n');
+      const partialNote = agent.failedItems.length
+        ? `\n${agent.failedItems.length} item(s) could not be added because stock changed.`
+        : '';
+      const menuNote = menu?.trim()
+        ? `\nSuggestion: ${menu.trim().slice(0, 180)}.`
+        : '';
+
+      return [
+        `I selected and added ${agent.items.length} item(s) to your cart:`,
+        itemLines,
+        `Estimated total: ${this.formatCurrency(agent.total)}/${this.formatCurrency(agent.budget)}. Remaining: ${this.formatCurrency(agent.remaining)}.`,
+        `${menuNote}${partialNote}`.trim(),
+        'I only added items to the cart; no order or payment was created.',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+
     if (!agent.items.length) {
       return 'Dạ, em đã chọn nguyên liệu nhưng chưa thể thêm vào giỏ do tồn kho vừa thay đổi. Anh/chị thử lại giúp em ạ.';
     }

@@ -1,8 +1,8 @@
+import { Text } from "@/components/ui/LocalizedText";
 import React, { useCallback, useRef, useState } from "react";
 import {
   FlatList,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 
@@ -17,6 +17,8 @@ import { ProductCarousel } from "./components/ProductCarousel";
 import { QuickSuggestions } from "./components/QuickSuggestions";
 import { TypingIndicator } from "./components/TypingIndicator";
 import { showToast } from "@/components/ui/Toast";
+import { translateText } from "@/i18n";
+import { useTranslation } from "react-i18next";
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -44,6 +46,8 @@ const QUICK_SUGGESTIONS = [
 // ── Component ────────────────────────────────────────────────────────────────
 
 export function Chat() {
+  const { i18n } = useTranslation();
+  const appLanguage = i18n.language === "en" ? "en" : "vi";
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
   const [inputText, setInputText] = useState("");
@@ -105,7 +109,7 @@ export function Chat() {
       }, 100);
 
       try {
-        const result = await REQUEST_API.chat(trimmed);
+        const result = await REQUEST_API.chat(trimmed, appLanguage);
 
         // Budget-agent actions are executed and stock-validated by the backend.
         if (result.agent?.items.length) {
@@ -188,7 +192,7 @@ export function Chat() {
         }, 200);
       }
     },
-    [cartMutation, loading, queryClient]
+    [appLanguage, cartMutation, loading, queryClient]
   );
 
   // ── Image picked handler ─────────────────────────────────────────────────
@@ -243,7 +247,7 @@ export function Chat() {
                 em: { fontStyle: "italic", color: Colors.TextMuted },
               }}
             >
-              {item.text || ""}
+              {translateText(item.text || "")}
             </Markdown>
           )}
         </View>

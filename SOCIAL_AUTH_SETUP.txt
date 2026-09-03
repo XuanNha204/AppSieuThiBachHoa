@@ -1,0 +1,64 @@
+CẤU HÌNH ĐĂNG NHẬP GOOGLE VÀ FACEBOOK
+======================================
+
+Ứng dụng chỉ chứa OAuth client ID/App ID công khai. Secret của Facebook và
+việc xác minh token luôn nằm ở backend.
+
+1. BIẾN MÔI TRƯỜNG MOBILE
+
+Sao chép base-react-native/base-react-native/.env.example thành .env và điền:
+
+EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID=...
+EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID=...
+EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=...
+EXPO_PUBLIC_FACEBOOK_APP_ID=...
+
+2. BIẾN MÔI TRƯỜNG BACKEND
+
+Sao chép market-be/market-be/.env.example thành .env và điền:
+
+GOOGLE_CLIENT_IDS=android-client-id.apps.googleusercontent.com,ios-client-id.apps.googleusercontent.com,web-client-id.apps.googleusercontent.com
+FACEBOOK_APP_ID=...
+FACEBOOK_APP_SECRET=...
+FACEBOOK_GRAPH_VERSION=v26.0
+
+Không đặt FACEBOOK_APP_SECRET trong ứng dụng Expo.
+
+3. GOOGLE CLOUD CONSOLE
+
+- Tạo OAuth client Android với package com.anonymous.basereactnative và SHA-1
+  của keystore đang dùng.
+- Tạo OAuth client iOS với bundle ID com.anonymous.basereactnative.
+- Tạo thêm Web client nếu cần cho web/build khác.
+- Thêm toàn bộ client ID được phép phát token vào GOOGLE_CLIENT_IDS backend.
+
+Redirect native của Google do Expo AuthSession tạo từ scheme/bundle identifier
+của ứng dụng.
+
+4. META FOR DEVELOPERS
+
+- Tạo app, bật Facebook Login và xin quyền email + public_profile.
+- Khai báo App ID ở mobile; App ID và App Secret ở backend.
+- Thêm OAuth redirect URI basereactnative://oauth/facebook vào cấu hình
+  Facebook Login.
+- Đảm bảo tài khoản kiểm thử chia sẻ email. Backend từ chối tài khoản Facebook
+  không trả về email.
+
+5. BUILD VÀ KIỂM THỬ
+
+Scheme và cấu hình native đã thay đổi nên cần tạo development build mới. Expo
+Go không phải môi trường kiểm thử OAuth native đáng tin cậy.
+
+cd base-react-native/base-react-native
+npx expo run:android
+
+Kiểm thử tối thiểu:
+
+- Đăng ký local với email mới và số điện thoại đúng 10 chữ số.
+- Đăng ký lại cùng email, kể cả khác chữ hoa/thường, phải bị từ chối.
+- Đăng ký Google/Facebook yêu cầu nhập số điện thoại 10 chữ số trước.
+- Đăng ký Google/Facebook bằng email đã tồn tại phải bị từ chối.
+- Đăng nhập xã hội chỉ thành công với tài khoản đã đăng ký; token được backend
+  xác minh trước khi cấp JWT.
+- Đổi VI/EN ở màn hình đăng nhập và trang Tài khoản, rồi mở lại ứng dụng để
+  kiểm tra ngôn ngữ được ghi nhớ.

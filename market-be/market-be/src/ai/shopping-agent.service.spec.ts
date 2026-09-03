@@ -65,6 +65,7 @@ describe('shopping agent budget parsing', () => {
     ['Ngân sách 400 nghìn', 400_000],
     ['Tài chính 1,5 triệu', 1_500_000],
     ['Trong khoảng 400.000đ', 400_000],
+    ['My budget is 400 thousand', 400_000],
   ])('parses %s', (message, expected) => {
     expect(extractBudgetVnd(message)).toBe(expected);
   });
@@ -77,6 +78,11 @@ describe('shopping agent budget parsing', () => {
     ).toBe(true);
     expect(isBudgetShoppingRequest('Thịt gà giá bao nhiêu?')).toBe(false);
     expect(isBudgetShoppingRequest('Tôi có 400k trong tài khoản')).toBe(false);
+    expect(
+      isBudgetShoppingRequest(
+        'I have 400k, choose ingredients for dinner and add them to my cart',
+      ),
+    ).toBe(true);
   });
 });
 
@@ -183,5 +189,24 @@ describe('ShoppingAgentService', () => {
     expect(
       result?.agent.items.some((item) => item.productId === 'too-expensive'),
     ).toBe(false);
+  });
+
+  it('returns the cart-only agent result in English when requested', async () => {
+    chatJson.mockRejectedValue(new Error('All models unavailable'));
+    const service = new ShoppingAgentService(
+      { chatJson } as any,
+      { addToCart } as any,
+    );
+
+    const result = await service.planAndAdd(
+      'I have 400k, choose ingredients for dinner',
+      'user-1',
+      products,
+      'en',
+    );
+
+    expect(result?.reply).toContain('added');
+    expect(result?.reply).toContain('no order or payment was created');
+    expect(result?.agent.permission).toBe('add_to_cart_only');
   });
 });

@@ -1,5 +1,15 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { TextInput } from "@/components/ui/LocalizedTextInput";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
-import { Colors, Radius, SCREEN_WIDTH, Shadows, Sizes, Typography } from "@/utils";
+import {
+  Colors,
+  Radius,
+  SCREEN_WIDTH,
+  Shadows,
+  Sizes,
+  Typography,
+} from "@/utils";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Voice from "@react-native-voice/voice";
@@ -15,26 +25,25 @@ import React, {
 import { FormProvider, useForm } from "react-hook-form";
 import {
   Animated,
-  Image as RNImage,
+  ActivityIndicator,
   NativeModules,
+  RefreshControl,
   ScrollView,
+  SectionList,
   StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
-import { Image } from 'expo-image';
+import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import Carousel from "react-native-reanimated-carousel";
-import {
-  cartBottomSheetModalRef,
-  HomeCart,
-} from "./items/HomeCart";
+import { cartBottomSheetModalRef, HomeCart } from "./items/HomeCart";
 import { HomeFooter } from "./items/HomeFooter";
 import { HomeProductItem } from "./items/HomeProductItem";
 import { useProducts } from "./modules/useProducts";
 import { useAccount } from "../account/modules/useAccount";
+import { useFavorites } from "../favorites/modules/useFavorites";
+import { useRecommendations } from "./modules/useRecommendations";
 import socketService from "@/utils/socket";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -45,6 +54,7 @@ type TSearchForm = {
 type TRow = TProduct[];
 
 type TSection = {
+  key: string;
   title: string;
   data: TRow[];
 };
@@ -72,28 +82,44 @@ const BANNER_IMAGES = [
 
 // ─── Category Title Section ──────────────────────────────────────────────────
 
-const CategorySectionTitle = ({ title }: { title: string }) => {
+const CategorySectionTitle = ({
+  title,
+  onViewAll,
+}: {
+  title: string;
+  onViewAll: () => void;
+}) => {
   const displayTitle = title.trim();
 
   return (
     <View style={categoryStyles.wrapper}>
-      <View style={categoryStyles.line} />
-      <View style={categoryStyles.center}>
+      <View style={categoryStyles.iconWrap}>
         <Icon
-          type="entypo"
-          name="leaf"
-          size={Sizes.wpx(14)}
-          color={Colors.Primary}
-        />
-        <Text style={categoryStyles.text}>{displayTitle}</Text>
-        <Icon
-          type="entypo"
-          name="leaf"
-          size={Sizes.wpx(14)}
+          type="material"
+          name="eco"
+          size={Sizes.lg}
           color={Colors.Primary}
         />
       </View>
-      <View style={categoryStyles.line} />
+      <View style={categoryStyles.copy}>
+        <Text style={categoryStyles.eyebrow}>DANH MỤC</Text>
+        <Text style={categoryStyles.text}>{displayTitle}</Text>
+      </View>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={`Xem tất cả sản phẩm ${displayTitle}`}
+        activeOpacity={0.72}
+        onPress={onViewAll}
+        style={categoryStyles.action}
+      >
+        <Text style={categoryStyles.actionText}>Xem tất cả</Text>
+        <Icon
+          type="material"
+          name="chevron-right"
+          size={Sizes.lg}
+          color={Colors.Primary}
+        />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -103,33 +129,66 @@ const categoryStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: Sizes.md,
-    paddingVertical: Sizes.sm,
-    gap: Sizes.sm,
+    paddingTop: Sizes.lg,
+    paddingBottom: Sizes.sm,
   },
-  line: {
-    flex: 1,
-    height: 1,
-    backgroundColor: Colors.Border,
-  },
-  center: {
-    flexDirection: "row",
+  iconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: Radius.sm,
     alignItems: "center",
-    gap: Sizes.xs,
-    paddingHorizontal: Sizes.xs,
+    justifyContent: "center",
+    backgroundColor: Colors.PrimarySoft,
+    marginRight: Sizes.sm,
+  },
+  copy: {
+    flex: 1,
+  },
+  eyebrow: {
+    color: Colors.TextMuted,
+    fontSize: Sizes.wpx(10),
+    letterSpacing: 0.7,
+    fontFamily: Typography.bold,
   },
   text: {
-    fontSize: Sizes.wpx(15),
+    marginTop: Sizes.wpx(2),
+    fontSize: Sizes.wpx(17),
+    lineHeight: Sizes.wpx(22),
     fontFamily: Typography.heading,
     color: Colors.Text,
-    letterSpacing: 0.5,
+  },
+  action: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingLeft: Sizes.sm,
+  },
+  actionText: {
+    color: Colors.Primary,
+    fontSize: Sizes.wpx(12),
+    fontFamily: Typography.semibold,
   },
 });
 
 // ─── Header ─────────────────────────────────────────────────────────────────
 
-const BANNER_HEIGHT = Sizes.wpx(160);
-const HEADER_HEIGHT = Sizes.wpx(110);
-const SEARCH_BAR_HEIGHT = Sizes.wpx(46);
+const BANNER_ASPECT_RATIO = 1800 / 560;
+const SEARCH_BAR_HEIGHT = Sizes.wpx(52);
+
+const formatDisplayName = (value?: string) => {
+  const name = (value ?? "Khách").trim();
+  if (!name) return "Khách";
+
+  return name
+    .split(/\s+/)
+    .map((word) =>
+      word.length > 0
+        ? `${word.charAt(0).toLocaleUpperCase("vi-VN")}${word.slice(1)}`
+        : word,
+    )
+    .join(" ");
+};
 
 const HomeHeader = ({
   account,
@@ -173,21 +232,16 @@ const HomeHeader = ({
             onPress={onMenuPress}
             style={headerStyles.menuBtn}
           >
-            <Icon
-              type="ion"
-              name="menu"
-              size={Sizes.wpx(22)}
-              color="#fff"
-            />
+            <Icon type="material" name="menu" size={Sizes.xl} color="#fff" />
           </TouchableOpacity>
 
           <View style={headerStyles.greeting}>
             <Text style={headerStyles.greetingSmall}>Xin chào,</Text>
             <Text style={headerStyles.greetingName}>
-              {(account?.name ?? "Khách")}
+              {formatDisplayName(account?.name)}
             </Text>
             <Text style={headerStyles.greetingSub}>
-              Chọn điều tươi lành cho hôm nay
+              Hôm nay bạn muốn mua gì?
             </Text>
           </View>
 
@@ -198,9 +252,9 @@ const HomeHeader = ({
             style={headerStyles.cartBtn}
           >
             <Icon
-              type="ant"
+              type="material"
               name="shopping-cart"
-              size={Sizes.wpx(24)}
+              size={Sizes.xl}
               color="#fff"
             />
             {cartCount > 0 && (
@@ -219,10 +273,10 @@ const HomeHeader = ({
         <View style={headerStyles.searchBar}>
           <View style={headerStyles.searchIconWrap}>
             <Icon
-              type="evil"
+              type="material"
               name="search"
-              color="#9E9E9E"
-              size={Sizes.wpx(18)}
+              color={Colors.TextMuted}
+              size={Sizes.lg}
             />
           </View>
           <TextInput
@@ -237,15 +291,22 @@ const HomeHeader = ({
           />
           <TouchableOpacity
             accessibilityRole="button"
-            accessibilityLabel={recording ? "Dừng tìm kiếm bằng giọng nói" : "Tìm kiếm bằng giọng nói"}
+            accessibilityLabel={
+              recording
+                ? "Dừng tìm kiếm bằng giọng nói"
+                : "Tìm kiếm bằng giọng nói"
+            }
             onPress={onMicPress}
-            style={[headerStyles.micBtn, recording && headerStyles.micBtnActive]}
+            style={[
+              headerStyles.micBtn,
+              recording && headerStyles.micBtnActive,
+            ]}
           >
             <Icon
-              type="feather"
+              type="material"
               name="mic"
-              color={recording ? "#fff" : "#9E9E9E"}
-              size={Sizes.wpx(18)}
+              color={recording ? "#fff" : Colors.TextMuted}
+              size={Sizes.lg}
             />
           </TouchableOpacity>
         </View>
@@ -267,8 +328,8 @@ const headerStyles = StyleSheet.create({
     gap: Sizes.sm,
   },
   menuBtn: {
-    width: Sizes.wpx(38),
-    height: Sizes.wpx(38),
+    width: Sizes.wpx(44),
+    height: Sizes.wpx(44),
     borderRadius: Radius.md,
     backgroundColor: "rgba(255,255,255,0.13)",
     justifyContent: "center",
@@ -296,8 +357,8 @@ const headerStyles = StyleSheet.create({
   },
   cartBtn: {
     position: "relative",
-    width: Sizes.wpx(38),
-    height: Sizes.wpx(38),
+    width: Sizes.wpx(44),
+    height: Sizes.wpx(44),
     borderRadius: Radius.md,
     backgroundColor: "rgba(255,255,255,0.13)",
     justifyContent: "center",
@@ -347,9 +408,9 @@ const headerStyles = StyleSheet.create({
     paddingVertical: 0,
   },
   micBtn: {
-    width: Sizes.wpx(36),
-    height: Sizes.wpx(36),
-    borderRadius: 18,
+    width: Sizes.wpx(44),
+    height: Sizes.wpx(44),
+    borderRadius: Sizes.wpx(22),
     backgroundColor: Colors.SurfaceMuted,
     justifyContent: "center",
     alignItems: "center",
@@ -362,43 +423,69 @@ const headerStyles = StyleSheet.create({
 
 // ─── Banner ─────────────────────────────────────────────────────────────────
 
-const BANNER_WIDTH = SCREEN_WIDTH;
-
 const BannerCarousel = () => {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const { width: windowWidth } = useWindowDimensions();
+  const bannerWidth = windowWidth - Sizes.md * 2;
+  const bannerHeight = bannerWidth / BANNER_ASPECT_RATIO;
 
   return (
     <View style={bannerStyles.wrapper}>
-      <View style={bannerStyles.shadowWrapper}>
-        <Carousel
-          width={BANNER_WIDTH}
-          height={BANNER_HEIGHT}
-          data={BANNER_IMAGES}
-          autoPlay
-          autoPlayInterval={3500}
-          scrollAnimationDuration={800}
-          onSnapToItem={(index) => setActiveIndex(index)}
-          renderItem={({ item }) => (
-            <Image
-              source={item}
-              style={bannerStyles.image}
-              contentFit="contain"
-              transition={300}
-            />
-          )}
-        />
-      </View>
-      {/* Dot indicators */}
-      <View style={bannerStyles.dots}>
-        {BANNER_IMAGES.map((_, i) => (
-          <View
-            key={i}
-            style={[
-              bannerStyles.dot,
-              i === activeIndex && bannerStyles.dotActive,
-            ]}
+      <View
+        style={[
+          bannerStyles.shadowWrapper,
+          { width: bannerWidth, height: bannerHeight },
+        ]}
+      >
+        <View style={bannerStyles.clip}>
+          <Carousel
+            width={bannerWidth}
+            height={bannerHeight}
+            data={BANNER_IMAGES}
+            autoPlay={autoPlay}
+            autoPlayInterval={3500}
+            scrollAnimationDuration={800}
+            onSnapToItem={(index) => setActiveIndex(index)}
+            renderItem={({ item, index }) => (
+              <Image
+                accessible
+                accessibilityLabel={`Ưu đãi ${index + 1}`}
+                source={item}
+                style={bannerStyles.image}
+                contentFit="cover"
+                transition={300}
+              />
+            )}
           />
-        ))}
+        </View>
+
+        <View style={bannerStyles.dots} pointerEvents="none">
+          {BANNER_IMAGES.map((_, i) => (
+            <View
+              key={i}
+              style={[
+                bannerStyles.dot,
+                i === activeIndex && bannerStyles.dotActive,
+              ]}
+            />
+          ))}
+        </View>
+
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={autoPlay ? "Tạm dừng banner" : "Tiếp tục banner"}
+          activeOpacity={0.76}
+          onPress={() => setAutoPlay((value) => !value)}
+          style={bannerStyles.pauseButton}
+        >
+          <Icon
+            type="material"
+            name={autoPlay ? "pause" : "play-arrow"}
+            size={Sizes.lg}
+            color="#fff"
+          />
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -407,40 +494,155 @@ const BannerCarousel = () => {
 const bannerStyles = StyleSheet.create({
   wrapper: {
     alignItems: "center",
+    paddingHorizontal: Sizes.md,
     paddingVertical: Sizes.sm,
   },
   shadowWrapper: {
-    width: BANNER_WIDTH,
-    height: BANNER_HEIGHT,
+    position: "relative",
+    borderRadius: Radius.md,
+    backgroundColor: Colors.Surface,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.12,
     shadowRadius: 6,
     elevation: 3,
   },
+  clip: {
+    flex: 1,
+    overflow: "hidden",
+    borderRadius: Radius.md,
+  },
   image: {
-    width: BANNER_WIDTH,
-    height: BANNER_HEIGHT,
-    backgroundColor: "#F5F5F5",
+    width: "100%",
+    height: "100%",
+    backgroundColor: Colors.SurfaceMuted,
   },
   dots: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: Sizes.xs,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    marginTop: Sizes.xs,
   },
   dot: {
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#D0D0D0",
+    backgroundColor: "rgba(255,255,255,0.62)",
   },
   dotActive: {
     width: 20,
     height: 6,
     borderRadius: 3,
+    backgroundColor: "#fff",
+  },
+  pauseButton: {
+    position: "absolute",
+    top: Sizes.xs,
+    right: Sizes.xs,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(16,41,31,0.58)",
+  },
+});
+
+type TQuickCategory = {
+  key: string;
+  title: string;
+};
+
+const QuickCategoryFilter = ({
+  categories,
+  selectedKey,
+  onSelect,
+}: {
+  categories: TQuickCategory[];
+  selectedKey: string;
+  onSelect: (key: string) => void;
+}) => {
+  const options = [{ key: "all", title: "Tất cả" }, ...categories];
+
+  return (
+    <View style={quickCategoryStyles.wrapper}>
+      <Text style={quickCategoryStyles.title}>Mua sắm theo danh mục</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={quickCategoryStyles.content}
+      >
+        {options.map((category) => {
+          const isSelected = category.key === selectedKey;
+
+          return (
+            <TouchableOpacity
+              key={category.key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: isSelected }}
+              activeOpacity={0.76}
+              onPress={() => onSelect(category.key)}
+              style={[
+                quickCategoryStyles.chip,
+                isSelected && quickCategoryStyles.chipSelected,
+              ]}
+            >
+              <Text
+                style={[
+                  quickCategoryStyles.chipText,
+                  isSelected && quickCategoryStyles.chipTextSelected,
+                ]}
+              >
+                {category.title}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+};
+
+const quickCategoryStyles = StyleSheet.create({
+  wrapper: {
+    paddingTop: Sizes.sm,
+  },
+  title: {
+    paddingHorizontal: Sizes.md,
+    marginBottom: Sizes.xs,
+    color: Colors.Text,
+    fontSize: Sizes.wpx(15),
+    lineHeight: Sizes.wpx(20),
+    fontFamily: Typography.semibold,
+  },
+  content: {
+    paddingHorizontal: Sizes.md,
+    gap: Sizes.xs,
+  },
+  chip: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: Sizes.md,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.Surface,
+  },
+  chipSelected: {
+    borderColor: Colors.Primary,
     backgroundColor: Colors.Primary,
+  },
+  chipText: {
+    color: Colors.TextMuted,
+    fontSize: Sizes.wpx(13),
+    fontFamily: Typography.semibold,
+  },
+  chipTextSelected: {
+    color: Colors.OnPrimary,
   },
 });
 
@@ -454,9 +656,10 @@ export function Home() {
   const search = form.watch("search");
 
   const { data: account } = useAccount();
+  const { data: recommendations } = useRecommendations(account?._id);
+  const { isFavorite, toggleFavorite } = useFavorites(account?._id);
 
-  const storageSuffix =
-    account?.email || (account as any)?._id || "guest";
+  const storageSuffix = account?.email || (account as any)?._id || "guest";
   const RECENT_SEARCH_KEY = `${RECENT_SEARCH_KEY_BASE}_${storageSuffix}`;
 
   const {
@@ -474,6 +677,7 @@ export function Home() {
   const [recording, setRecording] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [showSuggestionBox, setShowSuggestionBox] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState("all");
 
   // Toast
   const [showToast, setShowToast] = useState(false);
@@ -520,17 +724,15 @@ export function Home() {
       if (!trimmed) return;
       const normalizedNew = normalizeVi(trimmed);
       setRecentSearches((prev) => {
-        const existing = prev.filter(
-          (t) => normalizeVi(t) !== normalizedNew
-        );
+        const existing = prev.filter((t) => normalizeVi(t) !== normalizedNew);
         const next = [trimmed, ...existing].slice(0, 10);
         AsyncStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next)).catch(
-          (e) => console.log("save recent search error", e)
+          (e) => console.log("save recent search error", e),
         );
         return next;
       });
     },
-    [RECENT_SEARCH_KEY]
+    [RECENT_SEARCH_KEY],
   );
 
   const handleRemoveRecentSearch = useCallback(
@@ -539,12 +741,12 @@ export function Home() {
       setRecentSearches((prev) => {
         const next = prev.filter((t) => normalizeVi(t) !== normalizedRemove);
         AsyncStorage.setItem(RECENT_SEARCH_KEY, JSON.stringify(next)).catch(
-          (e) => console.log("remove recent search error", e)
+          (e) => console.log("remove recent search error", e),
         );
         return next;
       });
     },
-    [RECENT_SEARCH_KEY]
+    [RECENT_SEARCH_KEY],
   );
 
   const handleSubmitSearch = useCallback(
@@ -555,16 +757,77 @@ export function Home() {
       setShowSuggestionBox(false);
       router.push({ pathname: "/search", params: { q } } as any);
     },
-    [search, handleAddRecentSearch]
+    [search, handleAddRecentSearch],
   );
 
   const flatProducts = useMemo(
     () =>
-      (products ?? []).flatMap((section) =>
-        section.data.flatMap((row) => row)
-      ),
-    [products]
+      (products ?? []).flatMap((section) => section.data.flatMap((row) => row)),
+    [products],
   );
+
+  const rankedSections = useMemo(() => {
+    const productRank = new Map(
+      (recommendations?.products ?? []).map((product, index) => [
+        product._id,
+        index,
+      ]),
+    );
+    const categoryRank = new Map(
+      (recommendations?.categoryOrder ?? []).map((category, index) => [
+        category,
+        index,
+      ]),
+    );
+
+    return products
+      .map((section) => {
+        const sortedProducts = section.data
+          .flatMap((row) => row)
+          .sort(
+            (left, right) =>
+              (productRank.get(left._id) ?? Number.MAX_SAFE_INTEGER) -
+              (productRank.get(right._id) ?? Number.MAX_SAFE_INTEGER),
+          );
+        const rows: TRow[] = [];
+        for (let index = 0; index < sortedProducts.length; index += 2) {
+          rows.push(sortedProducts.slice(index, index + 2));
+        }
+        return { ...section, data: rows };
+      })
+      .sort(
+        (left, right) =>
+          (categoryRank.get(left.key) ?? Number.MAX_SAFE_INTEGER) -
+          (categoryRank.get(right.key) ?? Number.MAX_SAFE_INTEGER),
+      );
+  }, [products, recommendations]);
+
+  const nonEmptySections = useMemo(
+    () => rankedSections.filter((section) => section.data.length > 0),
+    [rankedSections],
+  );
+
+  const availableCategories = useMemo(
+    () =>
+      nonEmptySections.map((section) => ({
+        key: section.key,
+        title: section.title,
+      })),
+    [nonEmptySections],
+  );
+
+  const displayedSections = useMemo(() => {
+    if (selectedCategory === "all") {
+      return nonEmptySections.map((section) => ({
+        ...section,
+        data: section.data.slice(0, 2),
+      }));
+    }
+
+    return nonEmptySections.filter(
+      (section) => section.key === selectedCategory,
+    );
+  }, [nonEmptySections, selectedCategory]);
 
   const productSuggestions = useMemo(() => {
     const keyword = search.trim();
@@ -584,11 +847,13 @@ export function Home() {
     const keyword = search.trim();
     const normKeyword = normalizeVi(keyword);
     if (!normKeyword) return [];
-    return (categories ?? []).filter((c) => {
-      const t = normalizeVi(c.title ?? "");
-      const k = normalizeVi(c.key ?? "");
-      return t.includes(normKeyword) || k.includes(normKeyword);
-    }).slice(0, 5);
+    return (categories ?? [])
+      .filter((c) => {
+        const t = normalizeVi(c.title ?? "");
+        const k = normalizeVi(c.key ?? "");
+        return t.includes(normKeyword) || k.includes(normKeyword);
+      })
+      .slice(0, 5);
   }, [search, categories]);
 
   const hasKeyword = search.trim().length > 0;
@@ -598,7 +863,7 @@ export function Home() {
       form.reset({ search: "" });
       setShowSuggestionBox(false);
       queryClient.invalidateQueries({ queryKey: ["APP"] });
-    }, [form])
+    }, [form, queryClient]),
   );
 
   useEffect(() => {
@@ -610,7 +875,7 @@ export function Home() {
     return () => {
       socket.off("productsUpdated", handleProductsUpdated);
     };
-  }, []);
+  }, [queryClient]);
 
   // Cart
   const { data: cart } = useQuery({
@@ -621,11 +886,10 @@ export function Home() {
   const cartItems = (cart as any)?.items ?? [];
   const cartCount: number = cartItems.reduce(
     (sum: number, item: any) => sum + (item.quantity ?? 0),
-    0
+    0,
   );
 
-  const handlePresentCart = () =>
-    cartBottomSheetModalRef?.current?.present?.();
+  const handlePresentCart = () => cartBottomSheetModalRef?.current?.present?.();
 
   // Voice
   useEffect(() => {
@@ -646,12 +910,14 @@ export function Home() {
           .catch(() => {});
       } catch {}
     };
-  }, []);
+  }, [form]);
 
   const toggleRecording = () => {
     if (!hasVoiceModule) return;
     if (recording) {
-      Voice.stop().catch(() => {}).finally(() => setRecording(false));
+      Voice.stop()
+        .catch(() => {})
+        .finally(() => setRecording(false));
     } else {
       setRecording(true);
       Voice.start("vi-VN").catch(() => setRecording(false));
@@ -661,12 +927,7 @@ export function Home() {
   const renderEmptyComponent = useCallback(() => {
     return (
       <View style={listStyles.emptyContainer}>
-        <Icon
-          type="ion"
-          name="basket-outline"
-          color="#BDBDBD"
-          size={48}
-        />
+        <Icon type="ion" name="basket-outline" color="#BDBDBD" size={48} />
         <Text style={listStyles.emptyText}>Không tìm thấy sản phẩm nào</Text>
         <Text style={listStyles.emptySubText}>
           Thử tìm kiếm với từ khóa khác
@@ -719,7 +980,12 @@ export function Home() {
                   {recentSearches.map((term) => (
                     <View key={term} style={styles.suggestionRow}>
                       <TouchableOpacity
-                        style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: Sizes.xs }}
+                        style={{
+                          flex: 1,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: Sizes.xs,
+                        }}
                         onPress={() => handleSubmitSearch(term)}
                       >
                         <Icon
@@ -806,61 +1072,72 @@ export function Home() {
         )}
 
         {/* ── PRODUCT LIST ── */}
-        <ScrollView
-          style={{ flex: 1 }}
+        <SectionList<TRow, TSection>
+          style={listStyles.list}
+          sections={displayedSections}
+          stickySectionHeadersEnabled={false}
           showsVerticalScrollIndicator={false}
-          refreshControl={undefined}
-        >
-          {/* Banner */}
-          <BannerCarousel />
-
-          {/* Product sections */}
-          <View style={listStyles.grid}>
-            {(products ?? []).map((section) => {
-              const catTitle =
-                categories.find((c) => c.key === section.title)?.title ??
-                section.title;
-
-              return (
-                <View key={section.title}>
-                  <CategorySectionTitle title={catTitle} />
-                  <View style={listStyles.sectionRow}>
-                    {section.data.map((row, rowIndex) => (
-                      <View
-                        key={rowIndex}
-                        style={listStyles.row}
-                      >
-                        {row.map((product) => (
-                          <HomeProductItem
-                            key={product._id}
-                            product={product}
-                            onAddToCartSuccess={triggerToast}
-                          />
-                        ))}
-                        {/* Fill empty slot if odd number */}
-                        {row.length === 1 && (
-                          <View style={listStyles.emptySlot} />
-                        )}
-                      </View>
-                    ))}
-                  </View>
-                </View>
-              );
-            })}
-
-            {products.length === 0 && renderEmptyComponent()}
-          </View>
-
-          {/* Bottom spacing for tab bar + cart footer */}
-          <View style={{ height: 120 }} />
-        </ScrollView>
-
-        {/* Pull to refresh */}
-        {isFetching && (
-          <View style={listStyles.loadingBar}>
-            <Text style={listStyles.loadingText}>Đang tải...</Text>
-          </View>
-        )}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={listStyles.contentContainer}
+          refreshControl={
+            <RefreshControl
+              refreshing={isFetching}
+              onRefresh={() => void refetch()}
+              colors={[Colors.Primary]}
+              tintColor={Colors.Primary}
+            />
+          }
+          ListHeaderComponent={
+            <View>
+              <QuickCategoryFilter
+                categories={availableCategories}
+                selectedKey={selectedCategory}
+                onSelect={setSelectedCategory}
+              />
+              <BannerCarousel />
+            </View>
+          }
+          renderSectionHeader={({ section }) => (
+            <CategorySectionTitle
+              title={section.title}
+              onViewAll={() =>
+                router.push({
+                  pathname: "/menu",
+                  params: { category: section.key },
+                } as any)
+              }
+            />
+          )}
+          renderItem={({ item: row }) => (
+            <View style={listStyles.row}>
+              {row.map((product) => (
+                <HomeProductItem
+                  key={product._id}
+                  product={product}
+                  onAddToCartSuccess={triggerToast}
+                  showFavoriteToggle={!!account}
+                  isFavorite={isFavorite(product._id)}
+                  onFavoriteToggle={() => toggleFavorite(product)}
+                />
+              ))}
+              {row.length === 1 && <View style={listStyles.emptySlot} />}
+            </View>
+          )}
+          keyExtractor={(row, index) =>
+            `${row.map((product) => product._id).join("-")}-${index}`
+          }
+          ListEmptyComponent={
+            isFetching ? (
+              <View style={listStyles.initialLoader}>
+                <ActivityIndicator color={Colors.Primary} size="large" />
+                <Text style={listStyles.loadingText}>Đang tải sản phẩm...</Text>
+              </View>
+            ) : (
+              renderEmptyComponent()
+            )
+          }
+          ListFooterComponent={<View style={listStyles.bottomSpacing} />}
+        />
 
         <HomeFooter />
         <HomeCart />
@@ -946,15 +1223,16 @@ const styles = StyleSheet.create({
 });
 
 const listStyles = StyleSheet.create({
-  grid: {
-    paddingHorizontal: Sizes.md,
+  list: {
+    flex: 1,
   },
-  sectionRow: {
-    gap: Sizes.sm,
+  contentContainer: {
+    flexGrow: 1,
   },
   row: {
     flexDirection: "row",
-    flexWrap: "wrap",
+    paddingHorizontal: Sizes.md,
+    marginBottom: Sizes.sm,
     gap: Sizes.sm,
   },
   emptySlot: {
@@ -974,13 +1252,18 @@ const listStyles = StyleSheet.create({
     fontSize: Sizes.wpx(13),
     color: Colors.TextMuted,
   },
-  loadingBar: {
-    padding: Sizes.xs,
+  initialLoader: {
+    minHeight: Sizes.wpx(180),
     alignItems: "center",
+    justifyContent: "center",
+    gap: Sizes.sm,
   },
   loadingText: {
-    fontSize: Sizes.sm,
+    fontSize: Sizes.wpx(13),
     color: Colors.Primary,
     fontFamily: Typography.medium,
+  },
+  bottomSpacing: {
+    height: Sizes.wpx(140),
   },
 });

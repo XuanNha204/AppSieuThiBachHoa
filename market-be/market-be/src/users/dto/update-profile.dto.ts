@@ -1,6 +1,13 @@
 // src/users/dto/update-profile.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Min,
+} from 'class-validator';
 
 export class UpdateProfileDto {
   @ApiProperty({ required: false })
@@ -11,6 +18,9 @@ export class UpdateProfileDto {
   @ApiProperty({ required: false })
   @IsOptional()
   @IsString()
+  @Matches(/^\d{10}$/, {
+    message: 'Số điện thoại phải gồm đúng 10 chữ số',
+  })
   phone?: string;
 
   @ApiProperty({ required: false })
@@ -41,6 +51,9 @@ export class CreateOrderDto {
 
   @ApiProperty()
   @IsString()
+  @Matches(/^\d{10}$/, {
+    message: 'Số điện thoại phải gồm đúng 10 chữ số',
+  })
   phone: string;
 
   @ApiProperty()

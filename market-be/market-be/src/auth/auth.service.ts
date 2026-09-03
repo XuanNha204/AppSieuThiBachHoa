@@ -1,20 +1,36 @@
 // src/auth/auth.service.ts
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService as NestJwtService } from '@nestjs/jwt';
+import axios from 'axios';
 import * as bcrypt from 'bcrypt';
+import { randomBytes } from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 import * as nodemailer from 'nodemailer';
 
 import { UpdateProfileDto } from 'src/users/dto/update-profile.dto';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { SignUpDto } from './dto/sign-up.dto';
+import { SocialAuthDto, SocialProvider } from './dto/social-auth.dto';
+
+type SocialIdentity = {
+  provider: SocialProvider;
+  providerId: string;
+  email: string;
+  name: string;
+  avatar?: string;
+};
 
 @Injectable()
 export class AuthService {
+  private readonly googleClient = new OAuth2Client();
+
   constructor(
     private readonly usersService: UsersService,
     private readonly jwtService: NestJwtService,
@@ -35,19 +51,23 @@ export class AuthService {
   async signUp(signUpDto: SignUpDto) {
     const existedUser = await this.usersService.findByEmail(signUpDto.email);
     if (existedUser) {
-      throw new BadRequestException('Tài khoản đã tồn tại');
+      throw new ConflictException('AUTH_EMAIL_ALREADY_EXISTS');
     }
 
     const password = await bcrypt.hash(signUpDto.password, 10);
-    const user = await this.usersService.create({ ...signUpDto, password });
-
-    const token = this.jwtService.sign({
-      sub: user._id,
-      email: user.email,
-      role: user.role,
-    });
-
-    return { user, accessToken: token };
+    try {
+      const user = await this.usersService.create({
+        ...signUpDto,
+        password,
+        authProviders: ['local'],
+      });
+      return this.buildAuthResponse(user);
+    } catch (error: any) {
+      if (error?.code === 11000) {
+        throw new ConflictException('AUTH_EMAIL_ALREADY_EXISTS');
+      }
+      throw error;
+    }
   }
 
   // ✅ Đăng nhập
@@ -55,7 +75,7 @@ export class AuthService {
     const user = await this.usersService.findByEmail(loginDto.email);
 
     if (!user) {
-      throw new UnauthorizedException('Sai email hoặc mật khẩu');
+      throw new UnauthorizedException('AUTH_INVALID_CREDENTIALS');
     }
 
     const isPasswordValid = await bcrypt.compare(
@@ -63,16 +83,193 @@ export class AuthService {
       user.password,
     );
     if (!isPasswordValid) {
-      throw new UnauthorizedException('Sai email hoặc mật khẩu');
+      throw new UnauthorizedException('AUTH_INVALID_CREDENTIALS');
     }
 
+    return this.buildAuthResponse(user);
+  }
+
+  async socialAuth(dto: SocialAuthDto) {
+    const identity = await this.verifySocialIdentity(dto.provider, dto.token);
+    const existingUser = await this.usersService.findByEmail(identity.email);
+
+    if (dto.mode === 'register') {
+      if (existingUser) {
+        throw new ConflictException('AUTH_EMAIL_ALREADY_EXISTS');
+      }
+
+      const generatedPassword = randomBytes(32).toString('hex');
+      const password = await bcrypt.hash(generatedPassword, 10);
+      const providerIdField =
+        identity.provider === 'google' ? 'googleId' : 'facebookId';
+
+      try {
+        const user = await this.usersService.create({
+          name: identity.name,
+          email: identity.email,
+          phone: dto.phone,
+          password,
+          avatar: identity.avatar,
+          role: 'user',
+          authProviders: [identity.provider],
+          [providerIdField]: identity.providerId,
+        });
+        return this.buildAuthResponse(user);
+      } catch (error: any) {
+        if (error?.code === 11000) {
+          throw new ConflictException('AUTH_EMAIL_ALREADY_EXISTS');
+        }
+        throw error;
+      }
+    }
+
+    if (!existingUser) {
+      throw new UnauthorizedException('AUTH_ACCOUNT_NOT_FOUND');
+    }
+
+    const providerIdField =
+      identity.provider === 'google' ? 'googleId' : 'facebookId';
+    const currentProviderId = (existingUser as any)[providerIdField];
+    if (currentProviderId && currentProviderId !== identity.providerId) {
+      throw new UnauthorizedException('AUTH_SOCIAL_ID_MISMATCH');
+    }
+
+    const linkedUser = await this.usersService.linkSocialProvider(
+      String(existingUser._id),
+      identity.provider,
+      identity.providerId,
+      existingUser.avatar ? undefined : identity.avatar,
+    );
+
+    return this.buildAuthResponse(linkedUser);
+  }
+
+  private buildAuthResponse(user: any) {
     const token = this.jwtService.sign({
       sub: user._id,
       email: user.email,
       role: user.role,
     });
+    const safeUser =
+      typeof user?.toObject === 'function' ? user.toObject() : { ...user };
+    delete safeUser.password;
 
-    return { user, accessToken: token };
+    return { user: safeUser, accessToken: token };
+  }
+
+  private async verifySocialIdentity(
+    provider: SocialProvider,
+    token: string,
+  ): Promise<SocialIdentity> {
+    return provider === 'google'
+      ? this.verifyGoogleIdentity(token)
+      : this.verifyFacebookIdentity(token);
+  }
+
+  private async verifyGoogleIdentity(token: string): Promise<SocialIdentity> {
+    const audiences = (
+      process.env.GOOGLE_CLIENT_IDS ||
+      process.env.GOOGLE_WEB_CLIENT_ID ||
+      ''
+    )
+      .split(',')
+      .map((value) => value.trim())
+      .filter(Boolean);
+
+    if (audiences.length === 0) {
+      throw new ServiceUnavailableException('AUTH_GOOGLE_NOT_CONFIGURED');
+    }
+
+    try {
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken: token,
+        audience: audiences,
+      });
+      const payload = ticket.getPayload();
+
+      if (!payload?.sub || !payload.email || payload.email_verified !== true) {
+        throw new UnauthorizedException('AUTH_GOOGLE_TOKEN_INVALID');
+      }
+
+      return {
+        provider: 'google',
+        providerId: payload.sub,
+        email: payload.email.trim().toLowerCase(),
+        name: payload.name?.trim() || payload.email.split('@')[0],
+        avatar: payload.picture,
+      };
+    } catch (error) {
+      if (error instanceof UnauthorizedException) throw error;
+      throw new UnauthorizedException('AUTH_GOOGLE_TOKEN_INVALID');
+    }
+  }
+
+  private async verifyFacebookIdentity(token: string): Promise<SocialIdentity> {
+    const appId = process.env.FACEBOOK_APP_ID?.trim();
+    const appSecret = process.env.FACEBOOK_APP_SECRET?.trim();
+    const graphVersion = process.env.FACEBOOK_GRAPH_VERSION?.trim() || 'v26.0';
+
+    if (!appId || !appSecret) {
+      throw new ServiceUnavailableException('AUTH_FACEBOOK_NOT_CONFIGURED');
+    }
+
+    try {
+      const appAccessToken = `${appId}|${appSecret}`;
+      const debugResponse = await axios.get(
+        `https://graph.facebook.com/${graphVersion}/debug_token`,
+        {
+          params: {
+            input_token: token,
+            access_token: appAccessToken,
+          },
+          timeout: 10000,
+        },
+      );
+      const tokenData = debugResponse.data?.data;
+
+      if (
+        tokenData?.is_valid !== true ||
+        String(tokenData?.app_id) !== appId ||
+        !tokenData?.user_id
+      ) {
+        throw new UnauthorizedException('AUTH_FACEBOOK_TOKEN_INVALID');
+      }
+
+      const profileResponse = await axios.get(
+        `https://graph.facebook.com/${graphVersion}/me`,
+        {
+          params: {
+            fields: 'id,name,email,picture.type(large)',
+            access_token: token,
+          },
+          timeout: 10000,
+        },
+      );
+      const profile = profileResponse.data;
+
+      if (!profile?.id || String(profile.id) !== String(tokenData.user_id)) {
+        throw new UnauthorizedException('AUTH_FACEBOOK_TOKEN_INVALID');
+      }
+      if (!profile.email) {
+        throw new BadRequestException('AUTH_FACEBOOK_EMAIL_REQUIRED');
+      }
+
+      return {
+        provider: 'facebook',
+        providerId: String(profile.id),
+        email: String(profile.email).trim().toLowerCase(),
+        name: String(profile.name || profile.email.split('@')[0]).trim(),
+        avatar: profile.picture?.data?.url,
+      };
+    } catch (error) {
+      if (
+        error instanceof UnauthorizedException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+      throw new UnauthorizedException('AUTH_FACEBOOK_TOKEN_INVALID');
+    }
   }
 
   // ✅ Helper lấy userId từ payload JWT

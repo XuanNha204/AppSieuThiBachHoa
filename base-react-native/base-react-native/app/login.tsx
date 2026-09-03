@@ -1,31 +1,35 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
 import { Icon, Input } from "@/elements";
 import { AuthScaffold } from "@/components/auth/AuthScaffold";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
+import { translateApiError } from "@/i18n";
+import { Alert } from "@/utils/localized-alert";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Link, router } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FormProvider, useForm } from "react-hook-form";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-} from "react-native";
+import { StyleSheet } from "react-native";
 
 export type TLoginForm = { email: string; password: string };
 
 export default function Login() {
+  const { t } = useTranslation();
   const form = useForm<TLoginForm>({
     defaultValues: { email: "", password: "" },
     mode: "all",
   });
 
   const [showPass, setShowPass] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const onSubmit = async (data: TLoginForm) => {
     try {
+      setSubmitting(true);
       const response = await REQUEST_API.login(data);
       if (response?.success && response?.data?.accessToken) {
         await AsyncStorage.setItem("accessToken", response.data.accessToken);
@@ -35,9 +39,11 @@ export default function Login() {
       }
     } catch (error: any) {
       const msg =
-        error?.response?.data?.message ||
-        "Đăng nhập không thành công. Vui lòng kiểm tra lại Email / Mật khẩu.";
+        translateApiError(error?.response?.data?.message) ||
+        t("Đăng nhập không thành công. Vui lòng kiểm tra lại Email / Mật khẩu.");
       Alert.alert("Lỗi đăng nhập", msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -53,7 +59,11 @@ export default function Login() {
                 rules={{
                   required: {
                     value: true,
-                    message: "This field is required!",
+                    message: "validation.required",
+                  },
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "validation.email",
                   },
                 }}
                 label="Email"
@@ -66,8 +76,9 @@ export default function Login() {
                 rules={{
                   required: {
                     value: true,
-                    message: "This field is required!",
+                    message: "validation.required",
                   },
+                  minLength: { value: 8, message: "validation.password8" },
                 }}
                 label="Mật khẩu"
                 placeholder="Mật khẩu"
@@ -76,7 +87,7 @@ export default function Login() {
                   return (
                     <TouchableOpacity
                       accessibilityRole="button"
-                      accessibilityLabel={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                      accessibilityLabel={t(showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu")}
                       onPress={() => setShowPass(!showPass)}
                       style={styles.eyeButton}
                     >
@@ -91,7 +102,13 @@ export default function Login() {
                 }}
               />
 
-              <PrimaryButton label="Đăng nhập" onPress={form.handleSubmit(onSubmit)} />
+              <PrimaryButton
+                label="Đăng nhập"
+                loading={submitting}
+                onPress={form.handleSubmit(onSubmit)}
+              />
+
+              <SocialAuthButtons mode="login" />
 
               <Text style={styles.helperText}>
                 Bạn chưa có tài khoản?{" "}
@@ -99,7 +116,7 @@ export default function Login() {
                   href={"/register"}
                   style={styles.link}
                 >
-                  Đăng ký
+                  {t("Đăng ký")}
                 </Link>
               </Text>
 
@@ -107,7 +124,7 @@ export default function Login() {
                 href={"/forgot-password"}
                 style={[styles.link, styles.forgotLink]}
               >
-                Quên mật khẩu
+                {t("Quên mật khẩu")}
               </Link>
       </AuthScaffold>
     </FormProvider>

@@ -1,31 +1,39 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
 import { Icon, Input } from "@/elements";
 import { AuthScaffold } from "@/components/auth/AuthScaffold";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
+import { translateApiError } from "@/i18n";
+import { Alert } from "@/utils/localized-alert";
 import { Link, router } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { FormProvider, useForm } from "react-hook-form";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-} from "react-native";
+import { StyleSheet } from "react-native";
 
-export type TRegisterForm = { name: string; email: string; password: string };
+export type TRegisterForm = {
+  name: string;
+  email: string;
+  phone: string;
+  password: string;
+};
 
 export default function Register() {
+  const { t } = useTranslation();
   const form = useForm<TRegisterForm>({
-    defaultValues: { name: "", email: "", password: "" },
+    defaultValues: { name: "", email: "", phone: "", password: "" },
     mode: "all",
   });
 
   const [showPass, setShowPass] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const onSubmit = async (data: TRegisterForm) => {
     try {
-      console.log("data ~ ", data);
+      setSubmitting(true);
       const response = await REQUEST_API.register(data);
 
       if (response) {
@@ -42,20 +50,12 @@ export default function Register() {
         );
       }
     } catch (error: any) {
-      console.log("error register ~ ", error);
-
-      // cố gắng lấy message cụ thể từ backend
-      let msg = "Đăng ký không thành công. Vui lòng thử lại.";
-
-      const apiMsg = error?.response?.data?.message;
-      if (typeof apiMsg === "string") {
-        msg = apiMsg;
-      } else if (Array.isArray(apiMsg) && apiMsg.length > 0) {
-        msg = apiMsg[0];
-      }
-
-      // ❌ THÔNG BÁO LỖI (ví dụ: Tài khoản đã tồn tại)
+      const msg =
+        translateApiError(error?.response?.data?.message) ||
+        t("Đăng ký không thành công. Vui lòng thử lại.");
       Alert.alert("Lỗi đăng ký", msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -71,7 +71,7 @@ export default function Register() {
                 rules={{
                   required: {
                     value: true,
-                    message: "This field is required!",
+                    message: "validation.required",
                   },
                 }}
                 label="Tên đăng ký"
@@ -83,7 +83,11 @@ export default function Register() {
                 rules={{
                   required: {
                     value: true,
-                    message: "This field is required!",
+                    message: "validation.required",
+                  },
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "validation.email",
                   },
                 }}
                 label="Email"
@@ -91,12 +95,23 @@ export default function Register() {
                 textInputProps={{ keyboardType: "email-address", autoCapitalize: "none" }}
               />
               <Input
+                name="phone"
+                rules={{
+                  required: { value: true, message: "validation.required" },
+                  pattern: { value: /^\d{10}$/, message: "validation.phone10" },
+                }}
+                label="Số điện thoại"
+                placeholder="Ví dụ: 082999xxxx"
+                textInputProps={{ keyboardType: "phone-pad", maxLength: 10 }}
+              />
+              <Input
                 name="password"
                 rules={{
                   required: {
                     value: true,
-                    message: "This field is required!",
+                    message: "validation.required",
                   },
+                  minLength: { value: 8, message: "validation.password8" },
                 }}
                 label="Mật khẩu"
                 placeholder="Mật khẩu"
@@ -105,7 +120,7 @@ export default function Register() {
                   return (
                     <TouchableOpacity
                       accessibilityRole="button"
-                      accessibilityLabel={showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                      accessibilityLabel={t(showPass ? "Ẩn mật khẩu" : "Hiện mật khẩu")}
                       onPress={() => setShowPass(!showPass)}
                       style={styles.eyeButton}
                     >
@@ -120,7 +135,13 @@ export default function Register() {
                 }}
               />
 
-              <PrimaryButton label="Tạo tài khoản" onPress={form.handleSubmit(onSubmit)} />
+              <PrimaryButton
+                label="Tạo tài khoản"
+                loading={submitting}
+                onPress={form.handleSubmit(onSubmit)}
+              />
+
+              <SocialAuthButtons mode="register" />
 
               <Text style={styles.helperText}>
                 Bạn đã có tài khoản?{" "}
@@ -128,7 +149,7 @@ export default function Register() {
                   href={"/login"}
                   style={styles.link}
                 >
-                  Đăng nhập
+                  {t("Đăng nhập")}
                 </Link>
               </Text>
       </AuthScaffold>

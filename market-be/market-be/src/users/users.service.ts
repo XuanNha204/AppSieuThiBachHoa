@@ -62,7 +62,10 @@ export class UsersService {
 
   // Create a new user
   async create(userData: Partial<User>): Promise<User> {
-    const data = { ...userData, email: userData.email?.toLowerCase() };
+    const data = {
+      ...userData,
+      email: userData.email?.trim().toLowerCase(),
+    };
     const newUser = new this.userModel(data);
     return newUser.save();
   }
@@ -77,8 +80,12 @@ export class UsersService {
   }
 
   // Find a user by email
-  async findByEmail(email: string): Promise<User | null> {
-    return this.userModel.findOne({ email: email.toLowerCase() }).exec();
+  async findByEmail(email: string): Promise<UserDocument | null> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const escapedEmail = normalizedEmail.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return this.userModel
+      .findOne({ email: new RegExp(`^${escapedEmail}$`, 'i') })
+      .exec();
   }
 
   // Update user information
@@ -97,14 +104,42 @@ export class UsersService {
     return this.userModel.find().sort({ createdAt: 'desc' }).exec();
   }
 
-  async createFromGoogle(googleUser: any): Promise<UserDocument> {
-    const createdUser = new this.userModel({
-      email: googleUser.email,
-      name: `${googleUser.firstName} ${googleUser.lastName}`,
-      role: 'user',
-      password: '',
-    });
-    return createdUser.save();
+  async linkSocialProvider(
+    userId: string,
+    provider: 'google' | 'facebook',
+    providerId: string,
+    avatar?: string,
+  ): Promise<UserDocument> {
+    const providerIdField = provider === 'google' ? 'googleId' : 'facebookId';
+    const providerOwner = await this.userModel
+      .findOne({
+        [providerIdField]: providerId,
+        _id: { $ne: new Types.ObjectId(userId) },
+      })
+      .exec();
+
+    if (providerOwner) {
+      throw new ConflictException('AUTH_SOCIAL_ACCOUNT_IN_USE');
+    }
+
+    const setData: Record<string, string> = {
+      [providerIdField]: providerId,
+    };
+    if (avatar) setData.avatar = avatar;
+
+    const updatedUser = await this.userModel
+      .findByIdAndUpdate(
+        userId,
+        {
+          $set: setData,
+          $addToSet: { authProviders: provider },
+        },
+        { new: true },
+      )
+      .exec();
+
+    if (!updatedUser) throw new NotFoundException('AUTH_ACCOUNT_NOT_FOUND');
+    return updatedUser;
   }
 
   async getProfile(userId: string): Promise<UserDocument> {

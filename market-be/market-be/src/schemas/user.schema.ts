@@ -10,7 +10,7 @@ export class User {
   @Prop({ required: true })
   name: string;
 
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true, lowercase: true, trim: true })
   email: string;
 
   @Prop({ required: true })
@@ -24,6 +24,23 @@ export class User {
 
   @Prop({ enum: ['admin', 'user'], default: 'user' })
   role: string;
+
+  @Prop({
+    type: [String],
+    enum: ['local', 'google', 'facebook'],
+    default: ['local'],
+  })
+  authProviders: string[];
+
+  @Prop()
+  googleId?: string;
+
+  @Prop()
+  facebookId?: string;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
+
+UserSchema.index({ email: 1 }, { unique: true });
+UserSchema.index({ googleId: 1 }, { unique: true, sparse: true });
+UserSchema.index({ facebookId: 1 }, { unique: true, sparse: true });

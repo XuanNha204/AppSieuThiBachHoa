@@ -20,6 +20,13 @@ export type TLoginResponse = {
   success: boolean;
 };
 
+export type TSocialAuthRequest = {
+  provider: "google" | "facebook";
+  mode: "login" | "register";
+  token: string;
+  phone?: string;
+};
+
 export type TProfileResponse = { success: boolean; data: TUser };
 
 export type TProduct = {
@@ -34,6 +41,20 @@ export type TProduct = {
   createdAt: Date;
   updatedAt: Date;
   __v: 0;
+  recommendationScore?: number;
+  recommendationReason?: string;
+};
+
+export type TRecommendations = {
+  personalized: boolean;
+  categoryOrder: string[];
+  topCategories: {
+    category: string;
+    purchaseQuantity: number;
+    favoriteCount: number;
+    globalPurchaseQuantity: number;
+  }[];
+  products: TProduct[];
 };
 
 export type TProductsResponse = {
@@ -162,11 +183,16 @@ export const REQUEST_API = {
     return res.data;
   },
 
+  socialAuth: async (data: TSocialAuthRequest) => {
+    const res = await api.post<TLoginResponse>("/auth/social", data);
+    return res.data;
+  },
+
   // ✅ QUÊN MẬT KHẨU
   forgotPassword: async (data: { email: string }) => {
     const res = await api.post<TForgotPasswordResponse>(
       "/auth/forgot-password",
-      data
+      data,
     );
     return res.data;
   },
@@ -277,7 +303,9 @@ export const REQUEST_API = {
 
   getOrderById: async (orderId: string) => {
     try {
-      const res = await api.get<TOrderDetailResponse>(`/users/orders/${orderId}`);
+      const res = await api.get<TOrderDetailResponse>(
+        `/users/orders/${orderId}`,
+      );
       return res.data;
     } catch (error) {
       throw new Error(`error get order by status: ${error}`);
@@ -285,8 +313,15 @@ export const REQUEST_API = {
   },
 
   /** Chat AI: supports model failover and budget-agent planning. */
-  chat: async (message: string): Promise<TChatResponse> => {
-    const res = await api.post<any>(`/ai/chat`, { message }, { timeout: 180000 });
+  chat: async (
+    message: string,
+    language: "vi" | "en" = "vi",
+  ): Promise<TChatResponse> => {
+    const res = await api.post<any>(
+      `/ai/chat`,
+      { message, language },
+      { timeout: 180000 },
+    );
     const data = res.data;
     const payload = data?.data || data || {};
     return {
@@ -307,7 +342,11 @@ export const REQUEST_API = {
   },
 
   // ✅ CẬP NHẬT PROFILE
-  updateProfile: async (data: { name: string; phone?: string; avatar?: string }) => {
+  updateProfile: async (data: {
+    name: string;
+    phone?: string;
+    avatar?: string;
+  }) => {
     try {
       const res = await api.put<TProfileResponse>(`/auth/profile`, data);
       return res.data;
@@ -320,7 +359,9 @@ export const REQUEST_API = {
   updateOrderStatus: async (params: { orderId: string; status: TStatus }) => {
     try {
       const { orderId, status } = params;
-      const res = await api.patch(`/admin/orders/${orderId}/status`, { status });
+      const res = await api.patch(`/admin/orders/${orderId}/status`, {
+        status,
+      });
       return res.data;
     } catch (error) {
       throw new Error(`error update order status: ${error}`);
@@ -367,6 +408,18 @@ export const REQUEST_API = {
   },
 
   // FAVORITES
+  getRecommendations: async (limit = 100): Promise<TRecommendations> => {
+    try {
+      const res = await api.get<{ success: boolean; data: TRecommendations }>(
+        `/favorites/recommendations`,
+        { params: { limit } },
+      );
+      return res.data.data;
+    } catch (error) {
+      throw new Error(`error get recommendations: ${error}`);
+    }
+  },
+
   getFavorites: async (): Promise<TProduct[]> => {
     try {
       const res = await api.get<any>(`/favorites`);
@@ -381,8 +434,8 @@ export const REQUEST_API = {
 
   addFavorite: async (productId: string) => {
     try {
-      const res = await api.post<{ already?: boolean }>(`/favorites/${productId}`);
-      return res.data;
+      const res = await api.post<any>(`/favorites/${productId}`);
+      return res.data?.data ?? res.data;
     } catch (error) {
       throw new Error(`error add favorite: ${error}`);
     }
@@ -390,8 +443,8 @@ export const REQUEST_API = {
 
   removeFavorite: async (productId: string) => {
     try {
-      const res = await api.delete<{ removed?: boolean }>(`/favorites/${productId}`);
-      return res.data;
+      const res = await api.delete<any>(`/favorites/${productId}`);
+      return res.data?.data ?? res.data;
     } catch (error) {
       throw new Error(`error remove favorite: ${error}`);
     }
@@ -399,8 +452,8 @@ export const REQUEST_API = {
 
   toggleFavorite: async (productId: string) => {
     try {
-      const res = await api.post<{ already?: boolean; removed?: boolean }>(`/favorites/${productId}/toggle`);
-      return res.data;
+      const res = await api.post<any>(`/favorites/${productId}/toggle`);
+      return res.data?.data ?? res.data;
     } catch (error) {
       throw new Error(`error toggle favorite: ${error}`);
     }

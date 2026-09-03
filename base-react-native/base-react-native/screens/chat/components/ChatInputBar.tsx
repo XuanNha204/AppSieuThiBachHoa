@@ -1,17 +1,18 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { TextInput } from "@/components/ui/LocalizedTextInput";
+import { Alert } from "@/utils/localized-alert";
 import { Icon } from "@/elements";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import * as IntentLauncher from "expo-intent-launcher";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
-  Alert,
   NativeModules,
   Platform,
   StyleSheet,
-  TextInput,
-  TouchableOpacity,
   View,
 } from "react-native";
 
@@ -27,7 +28,9 @@ type Props = {
 };
 
 export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loading }: Props) {
+  const { i18n, t } = useTranslation();
   const [listening, setListening] = useState(false);
+  const speechLocale = i18n.language === "en" ? "en-US" : "vi-VN";
 
   const applySpeechResult = (spokenText: string) => {
     const normalizedText = spokenText.trim();
@@ -41,9 +44,9 @@ export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loadi
       {
         extra: {
           "android.speech.extra.LANGUAGE_MODEL": "free_form",
-          "android.speech.extra.LANGUAGE": "vi-VN",
-          "android.speech.extra.LANGUAGE_PREFERENCE": "vi-VN",
-          "android.speech.extra.PROMPT": "Hãy nói nội dung bạn muốn hỏi",
+          "android.speech.extra.LANGUAGE": speechLocale,
+          "android.speech.extra.LANGUAGE_PREFERENCE": speechLocale,
+          "android.speech.extra.PROMPT": t("Hãy nói nội dung bạn muốn hỏi"),
           "android.speech.extra.MAX_RESULTS": 3,
         },
       }
@@ -79,7 +82,7 @@ export function ChatInputBar({ value, onChangeText, onSend, onImagePicked, loadi
       Alert.alert("Không nhận diện được", "Vui lòng kiểm tra quyền micro và thử lại.");
     };
     Voice.onSpeechEnd = () => setListening(false);
-    await Voice.start("vi-VN");
+    await Voice.start(speechLocale);
   };
 
   const handleMicPress = async () => {

@@ -1,5 +1,7 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Colors, Radius, Shadows, Typography } from "@/utils";
 import { Icon } from "@/elements";
 

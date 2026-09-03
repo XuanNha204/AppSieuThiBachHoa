@@ -1,6 +1,8 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Sizes, Typography } from "@/utils";
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { Icon } from "@/elements";
 
 type Props = {

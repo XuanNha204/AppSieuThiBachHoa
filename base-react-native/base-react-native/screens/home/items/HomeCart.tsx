@@ -1,3 +1,6 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { showToast } from "@/components/ui/Toast";
 import { Colors, Sizes } from "@/utils";
@@ -13,7 +16,7 @@ import {
 } from "@gorhom/bottom-sheet";
 import { router } from "expo-router";
 import React, { createRef, useCallback, useMemo } from "react";
-import { Alert, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCarts } from "../modules/useCarts";
 import { useCartMutations } from "../modules/useCartMutations";

@@ -7,7 +7,13 @@ export function useAccount() {
     queryFn: REQUEST_API.getAccount,
     select: (data) => {
       const account = data.data;
-      return { name: account.name, email: account.email };
+      return {
+        _id: account._id,
+        name: account.name,
+        email: account.email,
+        phone: account.phone,
+        avatar: account.avatar,
+      };
     },
   });
 

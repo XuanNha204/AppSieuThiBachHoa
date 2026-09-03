@@ -5,12 +5,14 @@ import { StyleSheet, View } from "react-native";
 import { HapticTab } from "@/components/haptic-tab";
 import { Icon } from "@/elements";
 import { Colors, Radius, Shadows, Typography } from "@/utils";
+import { useTranslation } from "react-i18next";
 
 function TabIcon({ children, focused }: { children: ReactNode; focused: boolean }) {
   return <View style={[styles.iconWrap, focused && styles.iconWrapActive]}>{children}</View>;
 }
 
 export default function TabLayout() {
+  const { t } = useTranslation();
   return (
     <Tabs
       screenOptions={{
@@ -41,10 +43,10 @@ export default function TabLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Trang chủ",
+          title: t("Trang chủ"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
-              <Icon size={22} type="entypo" name="shop" color={color} />
+              <Icon size={22} type="material" name="storefront" color={color} />
             </TabIcon>
           ),
         }}
@@ -53,15 +55,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="order"
         options={{
-          title: "Đơn hàng",
+          title: t("Đơn hàng"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
-              <Icon size={22} type="entypo" name="shopping-bag" color={color} />
+              <Icon size={22} type="material" name="receipt-long" color={color} />
             </TabIcon>
           ),
           headerShown: true,
           headerTitleAlign: "center",
-          headerTitle: "Đơn hàng",
+          headerTitle: t("Đơn hàng"),
           headerStyle: { backgroundColor: Colors.Surface },
           headerShadowVisible: false,
           headerTitleStyle: { color: Colors.Text, fontFamily: Typography.heading },
@@ -71,15 +73,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="chat"
         options={{
-          title: "Chat AI",
+          title: t("Trợ lý AI"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
-              <Icon size={22} type="fa" name="wechat" color={color} />
+              <Icon size={22} type="material" name="smart-toy" color={color} />
             </TabIcon>
           ),
           headerShown: true,
           headerTitleAlign: "center",
-          headerTitle: "Chat AI",
+          headerTitle: t("Trợ lý AI"),
           headerStyle: { backgroundColor: Colors.Surface },
           headerShadowVisible: false,
           headerTitleStyle: { color: Colors.Text, fontFamily: Typography.heading },
@@ -89,15 +91,15 @@ export default function TabLayout() {
       <Tabs.Screen
         name="account"
         options={{
-          title: "Tôi",
+          title: t("Tôi"),
           tabBarIcon: ({ color, focused }) => (
             <TabIcon focused={focused}>
-              <Icon size={22} type="feather" name="user" color={color} />
+              <Icon size={22} type="material" name="person" color={color} />
             </TabIcon>
           ),
           headerShown: true,
           headerTitleAlign: "center",
-          headerTitle: "Tài khoản",
+          headerTitle: t("Tài khoản"),
           headerStyle: { backgroundColor: Colors.Surface },
           headerShadowVisible: false,
           headerTitleStyle: { color: Colors.Text, fontFamily: Typography.heading },

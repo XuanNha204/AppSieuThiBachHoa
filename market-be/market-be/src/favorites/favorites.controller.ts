@@ -4,6 +4,7 @@ import {
   Post,
   Delete,
   Param,
+  Query,
   UseGuards,
   Request,
 } from '@nestjs/common';
@@ -15,9 +16,24 @@ import { FavoritesService } from './favorites.service';
 export class FavoritesController {
   constructor(private readonly service: FavoritesService) {}
 
+  private getUserId(req: any): string {
+    return String(req.user?._id ?? req.user?.id ?? req.user?.userId ?? '');
+  }
+
   @Get()
   async getMyFavorites(@Request() req: any) {
-    return this.service.getMyFavorites(req.user.userId);
+    return this.service.getMyFavorites(this.getUserId(req));
+  }
+
+  @Get('recommendations')
+  async getRecommendations(
+    @Request() req: any,
+    @Query('limit') limit?: string,
+  ) {
+    return this.service.getRecommendations(
+      this.getUserId(req),
+      Number(limit) || 100,
+    );
   }
 
   @Post(':productId')
@@ -25,7 +41,7 @@ export class FavoritesController {
     @Request() req: any,
     @Param('productId') productId: string,
   ) {
-    return this.service.addFavorite(req.user.userId, productId);
+    return this.service.addFavorite(this.getUserId(req), productId);
   }
 
   @Delete(':productId')
@@ -33,7 +49,7 @@ export class FavoritesController {
     @Request() req: any,
     @Param('productId') productId: string,
   ) {
-    return this.service.removeFavorite(req.user.userId, productId);
+    return this.service.removeFavorite(this.getUserId(req), productId);
   }
 
   @Post(':productId/toggle')
@@ -41,6 +57,6 @@ export class FavoritesController {
     @Request() req: any,
     @Param('productId') productId: string,
   ) {
-    return this.service.toggleFavorite(req.user.userId, productId);
+    return this.service.toggleFavorite(this.getUserId(req), productId);
   }
 }

@@ -12,9 +12,9 @@ import { ApiBearerAuth } from '@nestjs/swagger';
 import * as dotenv from 'dotenv';
 
 import { AuthService } from './auth.service';
-import { GoogleOAuthGuard } from './google-oauth.guard';
 import { SignUpDto } from './dto/sign-up.dto';
 import { LoginDto } from './dto/login.dto';
+import { SocialAuthDto } from './dto/social-auth.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { UpdateProfileDto } from 'src/users/dto/update-profile.dto';
 
@@ -34,16 +34,15 @@ export class AuthController {
     return this.authService.login(loginDto);
   }
 
+  @Post('social')
+  async socialAuth(@Body() socialAuthDto: SocialAuthDto) {
+    return this.authService.socialAuth(socialAuthDto);
+  }
+
   // ✅ QUÊN MẬT KHẨU - random mật khẩu & gửi mail
   @Post('forgot-password')
   async forgotPassword(@Body() body: { email: string }) {
     return this.authService.forgotPassword(body.email);
-  }
-
-  @Get('google')
-  @UseGuards(GoogleOAuthGuard)
-  googleAuth() {
-    // handled by guard
   }
 
   // ✅ Lấy profile của user hiện tại

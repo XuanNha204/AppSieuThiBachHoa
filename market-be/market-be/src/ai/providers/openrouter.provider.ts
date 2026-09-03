@@ -115,7 +115,7 @@ export class OpenRouterProvider {
     }
 
     try {
-      await this.client.get('/models', { timeout: 5000 });
+      await this.client.get('/key', { timeout: 5000 });
       this.lastHealthCheck = {
         available: true,
         baseUrl: this.baseUrl,

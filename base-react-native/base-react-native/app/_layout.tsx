@@ -33,6 +33,9 @@ import {
 import { AppState, AppStateStatus, Platform, StyleSheet } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ToastContainer } from "@/components/ui/Toast";
+import { initializeLanguage } from "@/i18n";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export const unstable_settings = {
   anchor: "(tabs)",
@@ -65,6 +68,8 @@ AppState.addEventListener("change", onAppStateChange);
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const { t } = useTranslation();
+  const [languageReady, setLanguageReady] = useState(false);
   const [interLoaded, interError] = useInterFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -76,7 +81,16 @@ export default function RootLayout() {
     PlayfairDisplay_700Bold,
   });
 
-  if ((!interLoaded || !playfairLoaded) && !interError && !playfairError) {
+  useEffect(() => {
+    initializeLanguage()
+      .catch(() => undefined)
+      .finally(() => setLanguageReady(true));
+  }, []);
+
+  if (
+    !languageReady ||
+    ((!interLoaded || !playfairLoaded) && !interError && !playfairError)
+  ) {
     return null;
   }
 
@@ -123,17 +137,24 @@ export default function RootLayout() {
               {/* ✅ QUÊN MẬT KHẨU – hiển thị "Quên mật khẩu" trên header */}
               <Stack.Screen
                 name="forgot-password"
-                options={{ title: "Quên mật khẩu" }}
+                options={{ title: t("Quên mật khẩu") }}
               />
 
               {/* Checkout & Orders */}
               <Stack.Screen
                 name="checkout"
-                options={{ title: "Xác nhận đơn hàng" }}
+                options={{ title: t("Xác nhận đơn hàng") }}
+              />
+              <Stack.Screen
+                name="checkout-qr"
+                options={{
+                  title: t("Thanh toán chuyển khoản"),
+                  headerTitleAlign: "center",
+                }}
               />
               <Stack.Screen
                 name="orders/[orderId]"
-                options={{ title: "Chi tiết đơn hàng" }}
+                options={{ title: t("Chi tiết đơn hàng") }}
               />
 
               {/* ✅ Trang search: ẩn hoàn toàn header mặc định */}

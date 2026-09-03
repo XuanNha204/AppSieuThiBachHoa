@@ -1,6 +1,8 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { router } from "expo-router";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useOrderById } from "../modues/useOrderById";
 
 export function OrderPaymentAction() {

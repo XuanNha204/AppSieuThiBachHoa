@@ -13,7 +13,7 @@ export class AIController {
   @Post('chat')
   async chat(@Req() req: any, @Body() chatDto: ChatDto) {
     const userId = req.user?._id ?? req.user?.id;
-    return this.ai.chat(chatDto.message, userId);
+    return this.ai.chat(chatDto.message, userId, chatDto.language || 'vi');
   }
 
   @Get('suggestions')

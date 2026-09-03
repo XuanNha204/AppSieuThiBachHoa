@@ -1,6 +1,9 @@
+import { Pressable } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Shadows, Typography } from "@/utils";
 import * as Haptics from "expo-haptics";
-import { ActivityIndicator, Pressable, StyleSheet, Text, ViewStyle } from "react-native";
+import { ActivityIndicator, StyleSheet, ViewStyle } from "react-native";
+import { useTranslation } from "react-i18next";
 
 type PrimaryButtonProps = {
   label: string;
@@ -11,12 +14,14 @@ type PrimaryButtonProps = {
 };
 
 export function PrimaryButton({ label, onPress, loading, disabled, style }: PrimaryButtonProps) {
+  const { t } = useTranslation();
   const isDisabled = disabled || loading;
+  const translatedLabel = t(label);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={translatedLabel}
       disabled={isDisabled}
       onPress={() => {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -30,7 +35,7 @@ export function PrimaryButton({ label, onPress, loading, disabled, style }: Prim
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={Colors.OnPrimary} /> : <Text style={styles.label}>{label}</Text>}
+      {loading ? <ActivityIndicator color={Colors.OnPrimary} /> : <Text style={styles.label}>{translatedLabel}</Text>}
     </Pressable>
   );
 }

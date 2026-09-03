@@ -1,9 +1,11 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { BASE_URL_BE, Colors, Sizes } from "@/utils";
 import { TProduct } from "@/utils/api/request";
 import { formatVND } from "@/utils/helpers";
 import React from "react";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, View } from "react-native";
 import { useCartMutations } from "../modules/useCartMutations";
 
 type Props = {

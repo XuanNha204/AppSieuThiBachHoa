@@ -1,8 +1,9 @@
+import { Text } from "@/components/ui/LocalizedText";
 import { useCarts } from "@/screens/home/modules/useCarts";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
 import { useWatch } from "react-hook-form";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { TCheckoutForm } from "../Checkout";
 import { usePromotion } from "../modules/usePromotion";
 

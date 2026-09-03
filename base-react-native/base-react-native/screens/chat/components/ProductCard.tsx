@@ -1,3 +1,5 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { BASE_URL_BE, Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API, TProduct } from "@/utils/api/request";
@@ -5,7 +7,7 @@ import { formatVND } from "@/utils/helpers";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 type ProductWithFlags = TProduct & { lowStock?: boolean; cheapPrice?: boolean };
 

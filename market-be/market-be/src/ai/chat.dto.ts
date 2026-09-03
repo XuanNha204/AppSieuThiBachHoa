@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { IsIn, IsOptional, IsString } from 'class-validator';
 
 export class ChatDto {
   @ApiProperty({
@@ -8,4 +8,9 @@ export class ChatDto {
   })
   @IsString()
   message: string;
+
+  @ApiProperty({ required: false, enum: ['vi', 'en'], default: 'vi' })
+  @IsOptional()
+  @IsIn(['vi', 'en'])
+  language?: 'vi' | 'en';
 }

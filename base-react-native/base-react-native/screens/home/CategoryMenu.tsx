@@ -1,52 +1,30 @@
-import { Icon } from "@/elements";
-import { Colors, Radius, SCREEN_WIDTH, Sizes, Typography } from "@/utils";
-import { REQUEST_API, TProduct } from "@/utils/api/request";
-import { CATEGORIES, getCategoryLabel } from "@/constants/category";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigation } from "expo-router";
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  ScrollView,
-  SectionList,
-  SectionListProps,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { HomeProductItem } from "./items/HomeProductItem";
+import { Pressable } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { EmptyCategory } from "@/components/ui/EmptyState";
-import { HomeCart, cartBottomSheetModalRef } from "./items/HomeCart";
-import { HomeFooter } from "./items/HomeFooter";
+import { CATEGORIES } from "@/constants/category";
+import { Icon } from "@/elements";
+import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
+import { REQUEST_API, TProduct } from "@/utils/api/request";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useFocusEffect,
+  useLocalSearchParams,
+  useNavigation,
+} from "expo-router";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import socketService from "@/utils/socket";
-import { useFocusEffect } from "expo-router";
+import { HomeCart } from "./items/HomeCart";
+import { HomeFooter } from "./items/HomeFooter";
+import { HomeProductItem } from "./items/HomeProductItem";
+import { useTranslation } from "react-i18next";
+import { useAccount } from "../account/modules/useAccount";
+import { useFavorites } from "../favorites/modules/useFavorites";
+import { useRecommendations } from "./modules/useRecommendations";
 
-type TRow = TProduct[];
+type TCategory = (typeof CATEGORIES)[number];
 
-type TSection = {
-  title: string;
-  key: string;
-  data: TRow[];
-};
-
-/** Build sections: ALWAYS iterate CATEGORIES first, then filter products */
-function buildSections(products: TProduct[]): TSection[] {
-  return CATEGORIES.map((cat) => {
-    const catProducts = products.filter((p) => (p as any).category === cat.value);
-    const rows: TRow[] = [];
-    for (let i = 0; i < catProducts.length; i += 2) {
-      rows.push(catProducts.slice(i, i + 2) as TRow);
-    }
-    return {
-      key: cat.value,
-      title: cat.label,
-      data: rows,
-    };
-  });
-}
-
-/** Shared useProducts hook — same queryKey as Home and useAddToCart */
 function useCategoryProducts() {
   const queryClient = useQueryClient();
 
@@ -63,7 +41,7 @@ function useCategoryProducts() {
   useFocusEffect(
     React.useCallback(() => {
       queryClient.invalidateQueries({ queryKey: ["APP", "PRODUCTS"] });
-    }, [queryClient])
+    }, [queryClient]),
   );
 
   React.useEffect(() => {
@@ -71,220 +49,238 @@ function useCategoryProducts() {
     const handleProductsUpdated = () => {
       queryClient.invalidateQueries({ queryKey: ["APP", "PRODUCTS"] });
     };
+
     socket.on("productsUpdated", handleProductsUpdated);
     return () => {
       socket.off("productsUpdated", handleProductsUpdated);
     };
   }, [queryClient]);
 
-  const items = query.data ?? [];
-  const sections = useMemo(() => buildSections(items), [items]);
-
-  return {
-    ...query,
-    data: sections,
-  };
+  return query;
 }
 
 export function CategoryMenu() {
+  const { t } = useTranslation();
+  const { data: account } = useAccount();
+  const { data: recommendations } = useRecommendations(account?._id);
+  const { isFavorite, toggleFavorite } = useFavorites(account?._id);
   const navigation = useNavigation<any>();
+  const params = useLocalSearchParams<{ category?: string | string[] }>();
+  const requestedCategory = Array.isArray(params.category)
+    ? params.category[0]
+    : params.category;
+  const initialCategory: string =
+    requestedCategory &&
+    CATEGORIES.some((category) => category.value === requestedCategory)
+      ? requestedCategory
+      : CATEGORIES[0].value;
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: "Danh mục sản phẩm",
+      title: t("Danh mục sản phẩm"),
       headerStyle: { backgroundColor: Colors.Surface },
       headerTintColor: Colors.Primary,
       headerShadowVisible: false,
       headerTitleStyle: {
-        fontSize: Sizes.md,
+        fontSize: Sizes.wpx(18),
         fontFamily: Typography.heading,
         color: Colors.Text,
       },
     });
-  }, [navigation]);
+  }, [navigation, t]);
 
-  const { data: sections = [], isFetching, refetch } = useCategoryProducts();
+  const { data: products = [], isFetching, refetch } = useCategoryProducts();
+  const [selectedKey, setSelectedKey] = useState(initialCategory);
+  const categoryListRef = useRef<FlatList<TCategory>>(null);
+  const appliedPersonalizedDefault = useRef(false);
 
-  const [selectedKey, setSelectedKey] = useState<string>(CATEGORIES[0].value);
+  const categoryData = useMemo(() => {
+    const rank = new Map(
+      (recommendations?.categoryOrder ?? []).map((category, index) => [
+        category,
+        index,
+      ]),
+    );
+    return [...CATEGORIES].sort(
+      (left, right) =>
+        (rank.get(left.value) ?? Number.MAX_SAFE_INTEGER) -
+        (rank.get(right.value) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }, [recommendations]);
+  const categoryDataRef = useRef<TCategory[]>(categoryData);
+  categoryDataRef.current = categoryData;
 
-  const sectionListRef = useRef<SectionList<TRow, TSection>>(null);
-  const sidebarScrollRef = useRef<ScrollView>(null);
-  const sectionsRef = useRef(sections);
-  sectionsRef.current = sections;
+  const selectedCategory =
+    categoryData.find((category) => category.value === selectedKey) ??
+    categoryData[0];
 
-  // Track if current scroll was triggered by code (to suppress sidebar feedback)
-  const isProgrammaticScroll = useRef(false);
+  const productRank = useMemo(
+    () =>
+      new Map(
+        (recommendations?.products ?? []).map((product, index) => [
+          product._id,
+          index,
+        ]),
+      ),
+    [recommendations],
+  );
 
-  // Stable section-key → sectionIndex map derived from CATEGORIES order
-  const sectionIndexMap = useMemo(() => {
-    const map: Record<string, number> = {};
-    sections.forEach((sec, idx) => {
-      map[sec.key] = idx;
+  const selectedProducts = useMemo(
+    () =>
+      products
+        .filter((product) => product.category === selectedKey)
+        .sort(
+          (left, right) =>
+            (productRank.get(left._id) ?? Number.MAX_SAFE_INTEGER) -
+            (productRank.get(right._id) ?? Number.MAX_SAFE_INTEGER),
+        ),
+    [products, selectedKey, productRank],
+  );
+
+  const scrollCategoryIntoView = React.useCallback((key: string) => {
+    const index = categoryDataRef.current.findIndex(
+      (category) => category.value === key,
+    );
+    if (index < 0) return;
+
+    categoryListRef.current?.scrollToIndex({
+      index,
+      animated: true,
+      viewPosition: 0.45,
     });
-    return map;
-  }, [sections]);
-
-  // Stable category-index map for sidebar scroll estimation
-  const categoryIndexMap = useMemo(() => {
-    const map: Record<string, number> = {};
-    CATEGORIES.forEach((cat, idx) => {
-      map[cat.value] = idx;
-    });
-    return map;
   }, []);
 
-  /**
-   * Called when SectionList cannot resolve a section index (virtualized out of view).
-   * Falls back to scrolling after a brief delay once the section renders.
-   */
-  const handleScrollToIndexFailed: SectionListProps<TRow, TSection>["onScrollToIndexFailed"] =
-    React.useCallback(
-      (info: { index: number; highestMeasuredFrameIndex: number; averageItemLength: number }) => {
-        setTimeout(() => {
-          const secs = sectionsRef.current;
-          if (secs.length === 0) return;
-          // Try scrolling to a nearby section that IS rendered
-          const sectionIdx = Math.min(info.index, secs.length - 1);
-          sectionListRef.current?.scrollToLocation({
-            sectionIndex: sectionIdx,
-            itemIndex: 0,
-            animated: true,
-            viewOffset: 0,
-          });
-        }, 100);
-      },
-      []
-    );
+  const handleSelectCategory = React.useCallback(
+    (key: string) => {
+      setSelectedKey(key);
+      scrollCategoryIntoView(key);
+    },
+    [scrollCategoryIntoView],
+  );
 
-  const handleSelectCategory = (key: string) => {
-    setSelectedKey(key);
+  React.useEffect(() => {
+    setSelectedKey(initialCategory);
+    const timeout = setTimeout(() => {
+      scrollCategoryIntoView(initialCategory);
+    }, 120);
 
-    // Keep sidebar active item visible
-    const catIdx = categoryIndexMap[key];
-    if (catIdx !== undefined && sidebarScrollRef.current) {
-      sidebarScrollRef.current.scrollTo({
-        y: catIdx * 60,
-        animated: true,
-      });
+    return () => clearTimeout(timeout);
+  }, [initialCategory, scrollCategoryIntoView]);
+
+  React.useEffect(() => {
+    const topCategory = recommendations?.categoryOrder?.[0];
+    if (
+      requestedCategory ||
+      appliedPersonalizedDefault.current ||
+      !topCategory
+    ) {
+      return;
     }
-
-    // Scroll SectionList to the right section using sectionIndex
-    const sectionIdx = sectionIndexMap[key];
-    if (sectionIdx !== undefined && sectionListRef.current) {
-      isProgrammaticScroll.current = true;
-      try {
-        sectionListRef.current.scrollToLocation({
-          sectionIndex: sectionIdx,
-          itemIndex: 0,
-          animated: true,
-          viewOffset: 0,
-        });
-      } catch (_) {
-        // Fallback — scrollToLocation may fail on unmounted refs
-        isProgrammaticScroll.current = false;
-      }
-    }
-  };
+    appliedPersonalizedDefault.current = true;
+    setSelectedKey(topCategory);
+    scrollCategoryIntoView(topCategory);
+  }, [recommendations, requestedCategory, scrollCategoryIntoView]);
 
   return (
     <SafeAreaView style={styles.container} edges={["left", "right"]}>
-      <View style={styles.body}>
-        {/* Left: fixed category sidebar */}
-        <View style={styles.leftColumn}>
-          <ScrollView
-            ref={sidebarScrollRef}
-            showsVerticalScrollIndicator={false}
-            contentContainerStyle={styles.leftScrollContent}
-          >
-            {CATEGORIES.map((cat) => {
-              const isActive = cat.value === selectedKey;
-              return (
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel={`Danh mục ${cat.label}`}
-                  key={cat.value}
-                  style={[styles.leftItem, isActive && styles.leftItemActive]}
-                  onPress={() => handleSelectCategory(cat.value)}
-                >
-                  <Text
-                    style={[
-                      styles.leftItemText,
-                      isActive && styles.leftItemTextActive,
-                    ]}
-                    numberOfLines={2}
-                  >
-                    {cat.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
+      <View style={[styles.categoryBar, Shadows.soft]}>
+        <FlatList<TCategory>
+          ref={categoryListRef}
+          horizontal
+          data={categoryData}
+          keyExtractor={(category) => category.value}
+          showsHorizontalScrollIndicator={false}
+          initialNumToRender={categoryData.length}
+          contentContainerStyle={styles.categoryContent}
+          onScrollToIndexFailed={({ index, averageItemLength }) => {
+            categoryListRef.current?.scrollToOffset({
+              offset: Math.max(0, index * averageItemLength),
+              animated: true,
+            });
+          }}
+          renderItem={({ item: category }) => {
+            const isSelected = category.value === selectedKey;
 
-        {/* Right: product sections */}
-        <View style={styles.rightColumn}>
-          <SectionList<TRow, TSection>
-            ref={sectionListRef as any}
-            sections={sections}
-            keyExtractor={(item, index) => (item?.[0]?._id ?? "row") + index}
-            onViewableItemsChanged={({ viewableItems }) => {
-              // Skip sidebar update when scrolling was triggered by code
-              if (isProgrammaticScroll.current) return;
-              if (viewableItems.length > 0) {
-                const first = viewableItems[0].section as TSection;
-                if (first && first.key !== selectedKey) {
-                  setSelectedKey(first.key);
-                }
-              }
-            }}
-            viewabilityConfig={{ itemVisiblePercentThreshold: 30 }}
-            onScrollBeginDrag={() => {
-              isProgrammaticScroll.current = false;
-            }}
-            onScrollToIndexFailed={handleScrollToIndexFailed}
-            initialNumToRender={20}
-            maxToRenderPerBatch={20}
-            windowSize={11}
-            refreshing={isFetching}
-            onRefresh={refetch}
-            contentContainerStyle={{ paddingBottom: Sizes.xl }}
-            ItemSeparatorComponent={() => <View style={{ height: Sizes.xs }} />}
-            renderItem={({ item }) => (
-              <View style={styles.productRow}>
-                {item.map((product) => (
-                  <HomeProductItem key={product._id} product={product} />
-                ))}
-              </View>
-            )}
-            renderSectionHeader={({ section }) => {
-              const isActive = section.key === selectedKey;
-              return (
-                <View
+            return (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Danh mục ${category.label}`}
+                accessibilityState={{ selected: isSelected }}
+                onPress={() => handleSelectCategory(category.value)}
+                style={({ pressed }) => [
+                  styles.categoryChip,
+                  isSelected && styles.categoryChipSelected,
+                  pressed && styles.categoryChipPressed,
+                ]}
+              >
+                <Text
+                  numberOfLines={1}
                   style={[
-                    styles.sectionHeader,
-                    isActive && styles.sectionHeaderActive,
+                    styles.categoryChipText,
+                    isSelected && styles.categoryChipTextSelected,
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.sectionHeaderText,
-                      isActive && styles.sectionHeaderTextActive,
-                    ]}
-                  >
-                    {section.title}
-                  </Text>
-                  {section.data.length === 0 && (
-                    <Text style={styles.emptyText}>Chưa có sản phẩm</Text>
-                  )}
-                </View>
-              );
-            }}
-            ListEmptyComponent={!isFetching ? <EmptyCategory /> : null}
-            showsVerticalScrollIndicator={false}
-            stickySectionHeadersEnabled={false}
-          />
-        </View>
+                  {category.label}
+                </Text>
+              </Pressable>
+            );
+          }}
+        />
       </View>
+
+      <FlatList<TProduct>
+        key={selectedKey}
+        data={selectedProducts}
+        numColumns={2}
+        keyExtractor={(product) => product._id}
+        showsVerticalScrollIndicator={false}
+        columnWrapperStyle={styles.productRow}
+        contentContainerStyle={styles.productContent}
+        refreshing={isFetching}
+        onRefresh={() => void refetch()}
+        ListHeaderComponent={
+          <View style={styles.sectionHeader}>
+            <View
+              style={styles.sectionIcon}
+              importantForAccessibility="no-hide-descendants"
+            >
+              <Icon
+                type="material"
+                name="grid-view"
+                size={Sizes.lg}
+                color={Colors.Primary}
+              />
+            </View>
+            <View style={styles.sectionCopy}>
+              <Text style={styles.eyebrow}>ĐANG XEM</Text>
+              <Text style={styles.sectionTitle}>{selectedCategory.label}</Text>
+            </View>
+            <View style={styles.countBadge}>
+              <Text style={styles.countText}>{selectedProducts.length}</Text>
+              <Text style={styles.countLabel}>sản phẩm</Text>
+            </View>
+          </View>
+        }
+        renderItem={({ item: product }) => (
+          <HomeProductItem
+            product={product}
+            showFavoriteToggle={!!account}
+            isFavorite={isFavorite(product._id)}
+            onFavoriteToggle={() => toggleFavorite(product)}
+          />
+        )}
+        ItemSeparatorComponent={() => <View style={styles.rowSeparator} />}
+        ListEmptyComponent={
+          isFetching ? (
+            <View style={styles.loader}>
+              <ActivityIndicator color={Colors.Primary} size="large" />
+              <Text style={styles.loaderText}>Đang tải sản phẩm...</Text>
+            </View>
+          ) : (
+            <EmptyCategory categoryName={selectedCategory.label} />
+          )
+        }
+      />
 
       <HomeFooter bottomOffset={0} />
       <HomeCart />
@@ -292,91 +288,115 @@ export function CategoryMenu() {
   );
 }
 
-const LEFT_WIDTH = Math.min(Math.floor(SCREEN_WIDTH * 0.28), 120);
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.Background,
   },
-  body: {
-    flex: 1,
-    flexDirection: "row",
-  },
-  leftColumn: {
-    width: LEFT_WIDTH,
-    backgroundColor: Colors.SurfaceMuted,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: Colors.Border,
-  },
-  leftScrollContent: {
-    paddingVertical: Sizes.xs,
-    paddingHorizontal: Sizes["2xs"],
-    gap: 4,
-  },
-  leftItem: {
-    minHeight: 58,
-    paddingHorizontal: Sizes["2xs"],
-    paddingVertical: Sizes.xs,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  leftItemActive: {
+  categoryBar: {
+    zIndex: 2,
     backgroundColor: Colors.Surface,
-    borderRadius: Radius.md,
-    borderLeftWidth: 4,
-    borderLeftColor: Colors.Accent,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: Colors.Border,
   },
-  leftItemText: {
-    fontSize: Sizes.sm,
-    lineHeight: Sizes.sm + 4,
+  categoryContent: {
+    paddingHorizontal: Sizes.md,
+    paddingVertical: Sizes.sm,
+    gap: Sizes.xs,
+  },
+  categoryChip: {
+    minHeight: 48,
+    justifyContent: "center",
+    paddingHorizontal: Sizes.md,
+    borderWidth: 1,
+    borderColor: Colors.Border,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.Surface,
+  },
+  categoryChipSelected: {
+    borderColor: Colors.Primary,
+    backgroundColor: Colors.Primary,
+  },
+  categoryChipPressed: {
+    opacity: 0.72,
+  },
+  categoryChipText: {
     color: Colors.TextMuted,
-    fontFamily: Typography.body,
-    textAlign: "center",
-  },
-  leftItemTextActive: {
-    color: Colors.Primary,
+    fontSize: Sizes.wpx(13),
     fontFamily: Typography.semibold,
   },
-  rightColumn: {
-    flex: 1,
-    backgroundColor: Colors.Background,
+  categoryChipTextSelected: {
+    color: Colors.OnPrimary,
   },
-  sectionHeader: {
-    paddingHorizontal: Sizes.sm,
-    paddingVertical: Sizes.xs,
-    backgroundColor: Colors.Background,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  sectionHeaderActive: {
-    backgroundColor: Colors.PrimarySoft,
-    borderRadius: Radius.md,
-  },
-  sectionHeaderText: {
-    fontSize: Sizes.sm,
-    fontFamily: Typography.heading,
-    color: Colors.Text,
-  },
-  sectionHeaderTextActive: {
-    color: Colors.Primary,
-  },
-  emptyText: {
-    fontSize: Sizes.sm,
-    color: Colors.TextMuted,
-    fontFamily: Typography.body,
-    fontStyle: "italic",
+  productContent: {
+    flexGrow: 1,
+    paddingHorizontal: Sizes.md,
+    paddingBottom: Sizes.wpx(132),
   },
   productRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: Sizes.xs,
-    paddingHorizontal: Sizes.sm,
-    paddingBottom: Sizes.xs,
+    gap: Sizes.sm,
   },
-  empty: {
-    padding: Sizes.md,
+  rowSeparator: {
+    height: Sizes.sm,
+  },
+  sectionHeader: {
+    minHeight: Sizes.wpx(82),
+    flexDirection: "row",
     alignItems: "center",
+    paddingVertical: Sizes.md,
+  },
+  sectionIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.PrimarySoft,
+    marginRight: Sizes.sm,
+  },
+  sectionCopy: {
+    flex: 1,
+  },
+  eyebrow: {
+    color: Colors.TextMuted,
+    fontSize: Sizes.wpx(10),
+    letterSpacing: 0.7,
+    fontFamily: Typography.bold,
+  },
+  sectionTitle: {
+    marginTop: Sizes.wpx(2),
+    color: Colors.Text,
+    fontSize: Sizes.wpx(19),
+    lineHeight: Sizes.wpx(24),
+    fontFamily: Typography.heading,
+  },
+  countBadge: {
+    minHeight: 44,
+    alignItems: "flex-end",
+    justifyContent: "center",
+    paddingHorizontal: Sizes.sm,
+    borderRadius: Radius.md,
+    backgroundColor: Colors.SurfaceMuted,
+  },
+  countText: {
+    color: Colors.Primary,
+    fontSize: Sizes.wpx(15),
+    fontFamily: Typography.bold,
+  },
+  countLabel: {
+    color: Colors.TextMuted,
+    fontSize: Sizes.wpx(10),
+    fontFamily: Typography.medium,
+  },
+  loader: {
+    minHeight: Sizes.wpx(260),
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Sizes.sm,
+  },
+  loaderText: {
+    color: Colors.Primary,
+    fontSize: Sizes.wpx(13),
+    fontFamily: Typography.medium,
   },
 });

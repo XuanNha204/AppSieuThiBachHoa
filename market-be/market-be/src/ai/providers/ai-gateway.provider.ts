@@ -8,8 +8,9 @@ import {
   type NvidiaNimHealth,
 } from './nvidia-nim.provider';
 import { OpenRouterProvider } from './openrouter.provider';
+import { BaiProvider } from './bai.provider';
 
-type ProviderName = 'nvidia-nim' | 'openrouter';
+type ProviderName = 'bai' | 'nvidia-nim' | 'openrouter';
 
 export interface AIGatewayHealth extends NvidiaNimHealth {
   provider: ProviderName;
@@ -24,6 +25,7 @@ export class AIGatewayProvider {
   constructor(
     private readonly nvidia: NvidiaNimProvider,
     private readonly openRouter: OpenRouterProvider,
+    private readonly bai: BaiProvider,
   ) {
     this.providerOrder = this.parseProviderOrder(process.env.AI_PROVIDER_ORDER);
     this.logger.log(`AI provider order: ${this.providerOrder.join(' -> ')}`);
@@ -159,12 +161,15 @@ export class AIGatewayProvider {
 
   private getProvider(
     name: ProviderName,
-  ): NvidiaNimProvider | OpenRouterProvider {
+  ): NvidiaNimProvider | OpenRouterProvider | BaiProvider {
+    if (name === 'bai') return this.bai;
     return name === 'openrouter' ? this.openRouter : this.nvidia;
   }
 
   private parseProviderOrder(value?: string): ProviderName[] {
     const aliases: Record<string, ProviderName> = {
+      bai: 'bai',
+      'b.ai': 'bai',
       nvidia: 'nvidia-nim',
       'nvidia-nim': 'nvidia-nim',
       openrouter: 'openrouter',
@@ -173,7 +178,7 @@ export class AIGatewayProvider {
       ?.split(/[\r\n,]+/)
       .map((name) => aliases[name.trim().toLowerCase()])
       .filter((name): name is ProviderName => Boolean(name));
-    const defaults: ProviderName[] = ['nvidia-nim', 'openrouter'];
+    const defaults: ProviderName[] = ['bai', 'nvidia-nim', 'openrouter'];
     return [...new Set(configured?.length ? configured : defaults)];
   }
 }

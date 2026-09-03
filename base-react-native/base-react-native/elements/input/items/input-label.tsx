@@ -1,5 +1,6 @@
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Sizes, Typography } from "@/utils";
-import { StyleProp, Text, TextStyle } from "react-native";
+import { StyleProp, TextStyle } from "react-native";
 
 type Props = { label?: string; required?: boolean, style?: StyleProp<TextStyle> };
 export function InputLabel(props: Props) {

@@ -1,5 +1,6 @@
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Typography } from "@/utils";
-import { StyleProp, Text, TextStyle } from "react-native";
+import { StyleProp, TextStyle } from "react-native";
 
 type Props = { message?: string; style?: StyleProp<TextStyle> };
 

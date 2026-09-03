@@ -1,4 +1,6 @@
 import { Icon } from "@/elements";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
@@ -8,10 +10,10 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
 
 type AuthScaffoldProps = {
   eyebrow: string;
@@ -21,6 +23,8 @@ type AuthScaffoldProps = {
 };
 
 export function AuthScaffold({ eyebrow, title, description, children }: AuthScaffoldProps) {
+  const { t } = useTranslation();
+
   return (
     <View style={styles.root}>
       <Image
@@ -45,19 +49,22 @@ export function AuthScaffold({ eyebrow, title, description, children }: AuthScaf
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
           >
-            <View style={styles.brandRow}>
-              <View style={styles.brandMark}>
-                <Icon type="entypo" name="leaf" size={20} color={Colors.OnPrimary} />
+            <View style={styles.topRow}>
+              <View style={styles.brandRow}>
+                <View style={styles.brandMark}>
+                  <Icon type="entypo" name="leaf" size={20} color={Colors.OnPrimary} />
+                </View>
+                <View>
+                  <Text style={styles.brandName}>XuanNha Xanh</Text>
+                  <Text style={styles.brandTagline}>Tươi lành cho mỗi mái nhà</Text>
+                </View>
               </View>
-              <View>
-                <Text style={styles.brandName}>XuanNha Xanh</Text>
-                <Text style={styles.brandTagline}>Tươi lành cho mỗi mái nhà</Text>
-              </View>
+              <LanguageSwitcher compact />
             </View>
 
             <View style={[styles.card, Shadows.floating]}>
               <View style={styles.cardAccent} />
-              <Text style={styles.eyebrow}>{eyebrow.toUpperCase()}</Text>
+              <Text style={styles.eyebrow}>{t(eyebrow).toUpperCase()}</Text>
               <Text accessibilityRole="header" style={styles.title}>{title}</Text>
               {description ? <Text style={styles.description}>{description}</Text> : null}
               <View style={styles.form}>{children}</View>
@@ -89,6 +96,12 @@ const styles = StyleSheet.create({
     borderRadius: 115,
     borderWidth: 34,
     borderColor: "rgba(211,154,47,0.26)",
+  },
+  topRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: Sizes.sm,
   },
   brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   brandMark: {

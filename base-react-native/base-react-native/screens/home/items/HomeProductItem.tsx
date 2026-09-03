@@ -1,10 +1,13 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { BASE_URL_BE, Colors, Radius, SCREEN_WIDTH, Shadows, Sizes, Typography } from "@/utils";
+import { getCategoryLabel } from "@/constants/category";
 import { TProduct } from "@/utils/api/request";
 import { formatVND } from "@/utils/helpers";
 import { Image } from "expo-image";
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useAddToCart } from "../modules/useAddToCart";
 
 const HORIZONTAL_PADDING = Sizes.md;
@@ -12,8 +15,8 @@ const GAP = Sizes.sm;
 const NUM_COLUMNS = 2;
 const ITEM_WIDTH =
   (SCREEN_WIDTH - HORIZONTAL_PADDING * 2 - GAP) / NUM_COLUMNS;
-const CARD_BORDER_RADIUS = Radius.lg;
-const IMAGE_HEIGHT = ITEM_WIDTH;
+const CARD_BORDER_RADIUS = Radius.md;
+const IMAGE_HEIGHT = ITEM_WIDTH * 0.82;
 
 type Props = {
   product: TProduct;
@@ -49,6 +52,12 @@ export function HomeProductItem({
 
   const unit = (product as any).unit || "kg";
   const isOutOfStock = product.stock <= 0;
+  const isLowStock = product.stock > 0 && product.stock <= 5;
+  const rawDescription = product.description?.trim();
+  const description =
+    rawDescription && rawDescription.toLocaleLowerCase("vi-VN") !== product.name.trim().toLocaleLowerCase("vi-VN")
+      ? rawDescription
+      : getCategoryLabel(product.category);
 
   return (
     <View style={[styles.card, Shadows.card, isOutOfStock && styles.cardDisabled]}>
@@ -63,6 +72,11 @@ export function HomeProductItem({
         {isOutOfStock && (
           <View style={styles.outOfStockOverlay}>
             <Text style={styles.outOfStockText}>Hết hàng</Text>
+          </View>
+        )}
+        {isLowStock && (
+          <View style={styles.lowStockBadge}>
+            <Text style={styles.lowStockText}>Còn {product.stock}</Text>
           </View>
         )}
         {showFavoriteToggle && (
@@ -93,41 +107,36 @@ export function HomeProductItem({
         {/* Giá */}
         <Text style={styles.price}>
           {formatVND(product.price)}
-          <Text style={styles.unit}>/{unit}</Text>
+          <Text style={styles.priceCurrency}>đ</Text>
+          <Text style={styles.unit}> / {unit}</Text>
         </Text>
 
         {/* Mô tả ngắn */}
         <Text style={styles.description} numberOfLines={1}>
-          {(product as any).description
-            ? (product as any).description
-            : "Sản phẩm tươi ngon, chất lượng"}
+          {description}
         </Text>
 
-        {/* Row: Nút + và SL */}
-        <View style={styles.bottomRow}>
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={`Thêm ${product.name} vào giỏ hàng`}
-            disabled={isOutOfStock}
-            onPress={() => handleAddProduct(product)}
-            activeOpacity={0.75}
-            style={[
-              styles.addButton,
-              isOutOfStock && styles.addButtonDisabled,
-            ]}
-          >
-            <Icon
-              type="entypo"
-              name="plus"
-              size={Sizes.md}
-              color={Colors.OnPrimary}
-            />
-          </TouchableOpacity>
-
-          <View style={styles.stockContainer}>
-            <Text style={styles.stockText}>SL: {product.stock}</Text>
-          </View>
-        </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Thêm ${product.name} vào giỏ hàng`}
+          disabled={isOutOfStock}
+          onPress={() => handleAddProduct(product)}
+          activeOpacity={0.75}
+          style={[
+            styles.addButton,
+            isOutOfStock && styles.addButtonDisabled,
+          ]}
+        >
+          <Icon
+            type="material"
+            name={isOutOfStock ? "block" : "add-shopping-cart"}
+            size={Sizes.lg}
+            color={Colors.OnPrimary}
+          />
+          <Text style={styles.addButtonText}>
+            {isOutOfStock ? "Hết hàng" : "Thêm"}
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -139,7 +148,6 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.Surface,
     borderRadius: CARD_BORDER_RADIUS,
     overflow: "hidden",
-    marginBottom: GAP,
     borderWidth: 1,
     borderColor: Colors.Border,
   },
@@ -172,6 +180,23 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     overflow: "hidden",
   },
+  lowStockBadge: {
+    position: "absolute",
+    top: Sizes.xs,
+    left: Sizes.xs,
+    minHeight: 28,
+    justifyContent: "center",
+    paddingHorizontal: Sizes.xs,
+    borderRadius: Radius.pill,
+    backgroundColor: Colors.WarningBg,
+    borderWidth: 1,
+    borderColor: "rgba(168,93,19,0.22)",
+  },
+  lowStockText: {
+    color: Colors.Warning,
+    fontSize: Sizes.wpx(11),
+    fontFamily: Typography.semibold,
+  },
   heartBtn: {
     position: "absolute",
     top: 8,
@@ -192,12 +217,18 @@ const styles = StyleSheet.create({
     color: Colors.Text,
     lineHeight: Sizes.wpx(19),
     marginBottom: 4,
+    minHeight: Sizes.wpx(38),
   },
   price: {
     fontSize: Sizes.wpx(15),
     fontFamily: Typography.bold,
     color: Colors.Secondary,
     marginBottom: 2,
+  },
+  priceCurrency: {
+    fontSize: Sizes.wpx(13),
+    fontFamily: Typography.bold,
+    color: Colors.Secondary,
   },
   unit: {
     fontSize: Sizes.wpx(12),
@@ -211,38 +242,23 @@ const styles = StyleSheet.create({
     marginBottom: Sizes.xs,
     lineHeight: Sizes.wpx(16),
   },
-  bottomRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 4,
-  },
   addButton: {
-    width: 44,
-    height: 44,
+    minHeight: 48,
     borderRadius: Radius.md,
     backgroundColor: Colors.Primary,
+    flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: Colors.Primary,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 3,
+    gap: Sizes.xs,
+    ...Shadows.soft,
   },
   addButtonDisabled: {
     backgroundColor: Colors.TextMuted,
     shadowOpacity: 0,
   },
-  stockContainer: {
-    flex: 1,
-    alignItems: "flex-end",
-    justifyContent: "center",
-    paddingRight: 4,
-  },
-  stockText: {
-    fontSize: Sizes.wpx(12),
-    fontFamily: Typography.medium,
-    color: Colors.TextMuted,
+  addButtonText: {
+    color: Colors.OnPrimary,
+    fontSize: Sizes.wpx(13),
+    fontFamily: Typography.semibold,
   },
 });

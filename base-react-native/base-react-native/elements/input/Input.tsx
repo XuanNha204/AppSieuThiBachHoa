@@ -1,8 +1,10 @@
+import { TextInput } from "@/components/ui/LocalizedTextInput";
 import { Colors, Radius, Sizes, Typography } from "@/utils";
 import { useController, UseControllerProps } from "react-hook-form";
 import { useState } from "react";
-import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
+import { StyleSheet, TextInputProps, View } from "react-native";
 import { InputError, InputLabel } from "./items";
+import { useTranslation } from "react-i18next";
 
 const placeholderTextColor = Colors.Placeholder_input;
 
@@ -15,6 +17,7 @@ type Props = {
   wrapperStyle?: object;
 } & UseControllerProps;
 export function Input(props: Props) {
+  const { t } = useTranslation();
   const [focused, setFocused] = useState(false);
   const {
     label,
@@ -34,7 +37,7 @@ export function Input(props: Props) {
     <View style={wrapperStyle}>
       {label ? (
         <InputLabel
-          label={label}
+          label={t(label)}
           required={!!useControllerProps.rules?.required}
         />
       ) : null}
@@ -43,7 +46,7 @@ export function Input(props: Props) {
         <TextInput
           style={styles.input}
           value={value}
-          placeholder={placeholder}
+          placeholder={t(placeholder)}
           placeholderTextColor={placeholderTextColor}
           {...textInputProps}
           onFocus={(event) => {
@@ -58,7 +61,7 @@ export function Input(props: Props) {
         />
         {renderIconRight?.()}
       </View>
-      <InputError message={error?.message} />
+      <InputError message={error?.message ? t(error.message) : undefined} />
     </View>
   );
 }

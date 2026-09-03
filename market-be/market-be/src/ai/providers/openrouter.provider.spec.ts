@@ -112,4 +112,17 @@ describe('OpenRouterProvider', () => {
     );
     expect(get).not.toHaveBeenCalled();
   });
+
+  it('validates a configured key through the authenticated key endpoint', async () => {
+    get.mockResolvedValue({
+      status: 200,
+      data: { data: { is_free_tier: true } },
+    });
+    const provider = new OpenRouterProvider();
+
+    await expect(provider.healthCheck()).resolves.toEqual(
+      expect.objectContaining({ available: true }),
+    );
+    expect(get).toHaveBeenCalledWith('/key', { timeout: 5000 });
+  });
 });

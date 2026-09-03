@@ -1,6 +1,7 @@
 // dto/sign-up.dto.ts
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsString, MinLength } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEmail, IsString, Matches, MinLength } from 'class-validator';
 
 export class SignUpDto {
   @ApiProperty()
@@ -9,7 +10,15 @@ export class SignUpDto {
 
   @ApiProperty()
   @IsEmail()
+  @Transform(({ value }) => String(value).trim().toLowerCase())
   readonly email: string;
+
+  @ApiProperty({ example: '0829992812' })
+  @IsString()
+  @Matches(/^\d{10}$/, {
+    message: 'Số điện thoại phải gồm đúng 10 chữ số',
+  })
+  readonly phone: string;
 
   @ApiProperty()
   @IsString()

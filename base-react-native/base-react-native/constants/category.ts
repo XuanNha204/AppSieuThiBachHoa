@@ -7,13 +7,13 @@
  * IMPORTANT: Keep kebab-case only. No snake_case allowed.
  */
 export const CATEGORIES = [
-  { value: "vegetable",      label: "Rau, Hoa, Quả" },
+  { value: "vegetable",      label: "Rau, hoa, quả" },
   { value: "meat",         label: "Thịt" },
   { value: "seafood",      label: "Hải sản" },
   { value: "dry-food",    label: "Đồ khô" },
   { value: "spice",       label: "Gia vị" },
   { value: "beverage",     label: "Đồ uống" },
-  { value: "snack",       label: "Bánh kẹo & Snack" },
+  { value: "snack",       label: "Bánh kẹo & snack" },
   { value: "frozen-food", label: "Đồ đông lạnh" },
   { value: "instant-food", label: "Thực phẩm ăn liền" },
   { value: "dairy",       label: "Sữa & sản phẩm từ sữa" },

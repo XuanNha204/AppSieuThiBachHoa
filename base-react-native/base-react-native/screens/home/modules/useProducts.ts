@@ -1,6 +1,6 @@
 import { REQUEST_API, TProduct } from "@/utils/api/request";
 import { useQuery } from "@tanstack/react-query";
-import { CATEGORIES, getCategoryLabel } from "@/constants/category";
+import { CATEGORIES } from "@/constants/category";
 
 /** 15 fixed category menu items */
 export const defaultCategories = CATEGORIES.map((c) => ({
@@ -34,6 +34,7 @@ export function useProducts(search = "") {
   const data = CATEGORIES.map((cat) => {
     const catProducts = items.filter((p) => (p as any).category === cat.value);
     return {
+      key: cat.value,
       title: cat.label,
       data: chunkArray(catProducts, 2),
     };

@@ -1,27 +1,23 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon, Input } from "@/elements";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { TProduct } from "@/utils/api/request";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { router, useLocalSearchParams } from "expo-router";
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, StyleSheet, View } from "react-native";
 import { HomeProductItem } from "../home/items/HomeProductItem";
-import { defaultCategories as categories, useProducts } from "../home/modules/useProducts";
+import {
+  defaultCategories as categories,
+  useProducts,
+} from "../home/modules/useProducts";
 import { EmptySearch } from "@/components/ui/EmptyState";
 import { showToast } from "@/components/ui/Toast";
+import { useAccount } from "../account/modules/useAccount";
+import { useFavorites } from "../favorites/modules/useFavorites";
+import { useRecommendations } from "../home/modules/useRecommendations";
 
 type TSearchForm = {
   search: string;
@@ -47,6 +43,9 @@ const RECENT_SEARCH_KEY_BASE = "recent_search_terms_v1";
 const RECENT_SEARCH_KEY = `${RECENT_SEARCH_KEY_BASE}_guest`;
 
 export function SearchScreen() {
+  const { data: account } = useAccount();
+  const { data: recommendations } = useRecommendations(account?._id);
+  const { isFavorite, toggleFavorite } = useFavorites(account?._id);
   const params = useLocalSearchParams<{ q?: string }>();
   const initialKeyword = (params.q as string) ?? "";
 
@@ -118,10 +117,10 @@ export function SearchScreen() {
             product,
             catKey,
             catTitle,
-          }))
+          })),
         );
       }),
-    [sections]
+    [sections],
   );
 
   const filteredProducts = useMemo(() => {
@@ -140,8 +139,7 @@ export function SearchScreen() {
 
       const matchName = nameNorm.includes(normKeyword);
       const matchCategory =
-        catTitleNorm.includes(normKeyword) ||
-        catKeyNorm.includes(normKeyword);
+        catTitleNorm.includes(normKeyword) || catKeyNorm.includes(normKeyword);
 
       if (matchName || matchCategory) {
         if (!seen.has(item.product._id)) {
@@ -151,8 +149,18 @@ export function SearchScreen() {
       }
     }
 
-    return result;
-  }, [allProducts, search]);
+    const productRank = new Map(
+      (recommendations?.products ?? []).map((product, index) => [
+        product._id,
+        index,
+      ]),
+    );
+    return result.sort(
+      (left, right) =>
+        (productRank.get(left._id) ?? Number.MAX_SAFE_INTEGER) -
+        (productRank.get(right._id) ?? Number.MAX_SAFE_INTEGER),
+    );
+  }, [allProducts, search, recommendations]);
 
   const rows = useMemo<TRow[]>(() => {
     const chunks: TRow[] = [];
@@ -169,6 +177,9 @@ export function SearchScreen() {
           key={product._id}
           product={product}
           onAddToCartSuccess={handleAddSuccess}
+          showFavoriteToggle={!!account}
+          isFavorite={isFavorite(product._id)}
+          onFavoriteToggle={() => toggleFavorite(product)}
         />
       ))}
     </View>
@@ -199,11 +210,7 @@ export function SearchScreen() {
                 name="search"
                 placeholder="Bạn muốn tìm gì?"
                 renderIconLeft={() => (
-                  <Icon
-                    type="evil"
-                    name="search"
-                    color={Colors.Primary}
-                  />
+                  <Icon type="evil" name="search" color={Colors.Primary} />
                 )}
                 textInputProps={{
                   autoFocus: true,
@@ -217,8 +224,7 @@ export function SearchScreen() {
 
         {hasKeyword && (
           <Text style={styles.resultTitle}>
-            Kết quả cho:{" "}
-            <Text style={{ fontWeight: "700" }}>{search}</Text>
+            Kết quả cho: <Text style={{ fontWeight: "700" }}>{search}</Text>
           </Text>
         )}
 
@@ -264,13 +270,9 @@ export function SearchScreen() {
 
         <FlatList
           data={rows}
-          keyExtractor={(item, index) =>
-            (item?.[0]?._id ?? "row") + index
-          }
+          keyExtractor={(item, index) => (item?.[0]?._id ?? "row") + index}
           renderItem={renderItem}
-          ItemSeparatorComponent={() => (
-            <View style={{ height: Sizes.xs }} />
-          )}
+          ItemSeparatorComponent={() => <View style={{ height: Sizes.xs }} />}
           contentContainerStyle={{
             paddingBottom: Sizes.lg,
           }}
@@ -278,7 +280,10 @@ export function SearchScreen() {
           onRefresh={refetch}
           ListEmptyComponent={() =>
             hasKeyword ? (
-              <EmptySearch query={search} onClear={() => form.setValue("search", "")} />
+              <EmptySearch
+                query={search}
+                onClear={() => form.setValue("search", "")}
+              />
             ) : null
           }
         />

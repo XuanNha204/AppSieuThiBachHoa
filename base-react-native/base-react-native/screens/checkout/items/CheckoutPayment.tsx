@@ -1,11 +1,11 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import { Icon } from "@/elements";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import React from "react";
 import { Controller, useFormContext } from "react-hook-form";
 import {
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import type { TCheckoutForm } from "../Checkout";

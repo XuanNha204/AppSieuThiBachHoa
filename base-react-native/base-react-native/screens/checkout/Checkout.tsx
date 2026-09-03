@@ -1,3 +1,6 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
 import { useQueryClient } from "@tanstack/react-query";
@@ -5,11 +8,8 @@ import { router } from "expo-router";
 import React from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import {
-  Alert,
   ScrollView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";

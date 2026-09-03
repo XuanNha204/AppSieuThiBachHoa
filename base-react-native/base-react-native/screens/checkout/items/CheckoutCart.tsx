@@ -1,7 +1,8 @@
+import { Text } from "@/components/ui/LocalizedText";
 import { useCarts } from "@/screens/home/modules/useCarts";
 import { BASE_URL_BE, Colors, Radius, Shadows, Sizes, Typography } from "@/utils";
 import { formatVND } from "@/utils/helpers";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 
 export function CheckoutCart() {
   const { data: carts } = useCarts();

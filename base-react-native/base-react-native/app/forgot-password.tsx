@@ -1,3 +1,6 @@
+import { TouchableOpacity } from "@/components/ui/LocalizedPressables";
+import { Alert } from "@/utils/localized-alert";
+import { Text } from "@/components/ui/LocalizedText";
 import { Input } from "@/elements";
 import { AuthScaffold } from "@/components/auth/AuthScaffold";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
@@ -5,16 +8,16 @@ import { Colors, Typography } from "@/utils";
 import { REQUEST_API } from "@/utils/api/request";
 import { router } from "expo-router";
 import { FormProvider, useForm } from "react-hook-form";
-import {
-  Alert,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-} from "react-native";
+import { StyleSheet } from "react-native";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { translateApiError } from "@/i18n";
 
 export type TForgotPasswordForm = { email: string };
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
+  const [submitting, setSubmitting] = useState(false);
   const form = useForm<TForgotPasswordForm>({
     defaultValues: { email: "" },
     mode: "all",
@@ -22,13 +25,10 @@ export default function ForgotPassword() {
 
   const onSubmit = async (data: TForgotPasswordForm) => {
     try {
-      console.log("forgot password data ~ ", data);
-
+      setSubmitting(true);
       const response = await REQUEST_API.forgotPassword({
-        email: data.email,
+        email: data.email.trim().toLowerCase(),
       });
-
-      console.log("forgot-password response ~ ", response);
 
       if (response) {
         Alert.alert(
@@ -50,11 +50,13 @@ export default function ForgotPassword() {
 
       const backendMsg = error?.response?.data?.message;
       const msg =
-        (Array.isArray(backendMsg) ? backendMsg[0] : backendMsg) ||
+        translateApiError(backendMsg) ||
         error?.message ||
-        "Không thể xử lý yêu cầu. Vui lòng kiểm tra lại email hoặc thử lại sau.";
+        t("Không thể xử lý yêu cầu. Vui lòng kiểm tra lại email hoặc thử lại sau.");
 
       Alert.alert("Lỗi", msg);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -70,7 +72,11 @@ export default function ForgotPassword() {
                 rules={{
                   required: {
                     value: true,
-                    message: "This field is required!",
+                    message: "validation.required",
+                  },
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "validation.email",
                   },
                 }}
                 label="Email"
@@ -78,7 +84,11 @@ export default function ForgotPassword() {
                 textInputProps={{ keyboardType: "email-address", autoCapitalize: "none" }}
               />
 
-              <PrimaryButton label="Gửi mật khẩu mới" onPress={form.handleSubmit(onSubmit)} />
+              <PrimaryButton
+                label="Gửi mật khẩu mới"
+                loading={submitting}
+                onPress={form.handleSubmit(onSubmit)}
+              />
 
               <TouchableOpacity
                 onPress={() => router.replace("/login")}

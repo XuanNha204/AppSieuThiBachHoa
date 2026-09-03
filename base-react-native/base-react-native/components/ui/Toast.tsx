@@ -1,3 +1,5 @@
+import { Pressable } from "@/components/ui/LocalizedPressables";
+import { Text } from "@/components/ui/LocalizedText";
 import React, {
   useCallback,
   useEffect,
@@ -8,9 +10,7 @@ import {
   Animated,
   Dimensions,
   Easing,
-  Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 import { Icon } from "@/elements";

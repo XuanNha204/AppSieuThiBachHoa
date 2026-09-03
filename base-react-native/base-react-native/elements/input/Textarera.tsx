@@ -1,3 +1,4 @@
+import { TextInput } from "@/components/ui/LocalizedTextInput";
 import { Colors, Sizes } from "@/utils";
 import React, { useState } from "react";
 import { useController, UseControllerProps } from "react-hook-form";
@@ -5,7 +6,6 @@ import {
     LayoutAnimation,
     Platform,
     StyleSheet,
-    TextInput,
     TextInputContentSizeChangeEvent,
     UIManager,
     View,
